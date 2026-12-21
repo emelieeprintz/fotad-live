@@ -31,19 +31,21 @@ const ANTAL_STEG = 3; // 1 Fota  2 Om varan  3 Publicera (kategorin väljs i kam
 
 // Avgränsning: kläder och skor. Sex kategorier täcker alla plagg, så det finns inget val för
 // "annat" (allmänna instruktioner vore lättare att fuska med). Instruktionerna skrevs som förslag
-// med AI-stöd och valdes ut mot fem kriterier; appen visar bara den färdiga listan.
+// med AI-stöd och valdes ut mot kriterier; appen visar bara den färdiga listan.
+// Instruktionerna använder vardagliga ord och säger exakt vad, var och hur – ofta med säljarens
+// hand i bilden – så att en färdig bild från nätet sällan passar.
 
 // Första bilden tas innan kategorin är vald: en allmän instruktion som passar alla varor. En av fem slumpas.
-const ALLMANNA = ['Visa hela varan', 'Håll varan i handen', 'Fotografera varan uppifrån', 'Visa varan från sidan', 'Fotografera varan på en plan yta'];
+const ALLMANNA = ['Lägg varan på golvet och fotografera hela den uppifrån', 'Håll upp varan med en hand så att hela den syns', 'Lägg handen bredvid varan och fotografera båda', 'Fotografera varan från sidan med handen på den', 'Lägg varan på ett bord och fotografera den snett ovanifrån'];
 
 // Bild 2 och 3: två av fem instruktioner för kategorin slumpas när kategorin är vald.
 const KATEGORIER = {
-  overdelar: { namn: 'Överdelar', exempel: 'Tröjor, skjortor', instruktioner: ['Visa tvättlappen', 'Fotografera storlekslappen', 'Vänd plagget ut och in och visa en söm', 'Visa halsringningen uppifrån', 'Fotografera nederkanten nära'] },
-  underdelar: { namn: 'Underdelar', exempel: 'Byxor, kjolar', instruktioner: ['Visa tvättlappen', 'Fotografera linningen inifrån', 'Visa fållen nära', 'Vänd plagget ut och in och visa en söm', 'Fotografera plagget med baksidan uppåt'] },
-  klanningar: { namn: 'Klänningar', exempel: 'Klänningar, jumpsuits', instruktioner: ['Visa tvättlappen', 'Fotografera halsringningen uppifrån', 'Visa fållen nära', 'Visa axelbandet eller ärmen nära', 'Visa insidan vid midjan'] },
-  ytterklader: { namn: 'Ytterkläder', exempel: 'Jackor, kappor', instruktioner: ['Visa tvättlappen', 'Visa en ficka öppen', 'Visa kragen eller luvan uppifrån', 'Visa plagget med baksidan uppåt', 'Fotografera en söm på insidan'] },
-  skor: { namn: 'Skor', exempel: 'Sneakers, kängor', instruktioner: ['Fotografera sulan', 'Visa hälen från sidan', 'Fotografera storleken inuti skon', 'Visa tån framifrån', 'Fotografera sömmen mellan ovandel och sula'] },
-  accessoarer: { namn: 'Accessoarer', exempel: 'Väskor, mössor', instruktioner: ['Visa insidan', 'Fotografera etiketten eller märket nära', 'Visa baksidan', 'Visa en kant eller söm nära', 'Visa materialet nära'] }
+  overdelar: { namn: 'Överdelar', exempel: 'Tröjor, skjortor', instruktioner: ['Håll lappen med tvättråd mellan två fingrar och fotografera den', 'Vänd plagget ut och in och fotografera en söm med fingret på', 'Vik ned kanten vid halsen och fotografera lappen i nacken', 'Fotografera nedre kanten nära, med tummen på kanten', 'Nyp ihop tyget med två fingrar och fotografera det nära'] },
+  underdelar: { namn: 'Underdelar', exempel: 'Byxor, kjolar', instruktioner: ['Håll lappen med tvättråd mellan två fingrar och fotografera den', 'Vik ned kanten vid midjan och fotografera insidan av den', 'Vänd plagget ut och in och fotografera en söm med fingret på', 'Fotografera nedre kanten på ett ben eller kjolen nära, med tummen på', 'Lägg plagget med baksidan upp och håll i midjan med en hand'] },
+  klanningar: { namn: 'Klänningar', exempel: 'Klänningar, jumpsuits', instruktioner: ['Håll lappen med tvättråd mellan två fingrar och fotografera den', 'Fotografera kanten vid halsen uppifrån, med en hand som håller i den', 'Vänd plagget ut och in och fotografera en söm med fingret på', 'Fotografera nedre kanten nära, med tummen på kanten', 'Håll i ena axeln eller axelbandet och fotografera det nära'] },
+  ytterklader: { namn: 'Ytterkläder', exempel: 'Jackor, kappor', instruktioner: ['Håll lappen med tvättråd mellan två fingrar och fotografera den', 'Stoppa handen i en ficka och fotografera öppningen', 'Öppna plagget och fotografera insidan med handen på den', 'Fotografera kragen eller luvan uppifrån med handen på', 'Lägg plagget med baksidan upp och håll i ena axeln'] },
+  skor: { namn: 'Skor', exempel: 'Sneakers, kängor', instruktioner: ['Håll en sko med sulan uppåt och fotografera hela sulan', 'Fotografera skons bakdel från sidan, med handen på hälen', 'Titta in i skon och fotografera storleken som står där', 'Fotografera skon framifrån med tummen på tån', 'Ställ skorna bredvid varandra och fotografera dem uppifrån'] },
+  accessoarer: { namn: 'Accessoarer', exempel: 'Väskor, mössor', instruktioner: ['Håll lappen eller märket mellan två fingrar och fotografera det nära', 'Vänd varan och fotografera baksidan med handen på', 'Fotografera en kant eller söm nära, med fingret på', 'Fotografera materialet nära, med fingret på det', 'Håll varan i handen och fotografera den uppifrån'] }
 };
 
 // En tidig testversion sparade instruktionen som ett objekt. Gör om till text.
@@ -187,7 +189,13 @@ function testbild(instruktion, nr) {
   c.font = '600 56px -apple-system, system-ui, sans-serif';
   c.fillText(`Testbild ${nr + 1}`, 480, 600);
   c.font = '40px -apple-system, system-ui, sans-serif';
-  c.fillText(instruktion, 480, 680);
+  // Radbryt instruktionen så att den får plats i bilden
+  const rader = [''];
+  for (const ord of instruktion.split(' ')) {
+    const prov = (rader[rader.length - 1] + ' ' + ord).trim();
+    if (c.measureText(prov).width > 820) rader.push(ord); else rader[rader.length - 1] = prov;
+  }
+  rader.forEach((rad, i) => c.fillText(rad, 480, 680 + i * 52));
   return canvas.toDataURL('image/jpeg', 0.8);
 }
 
