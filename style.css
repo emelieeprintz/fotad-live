@@ -253,14 +253,12 @@ button { font: inherit; }
 .listrad:has(.steg-nr) + .listrad::before { left: 60px; }
 .handling .knapp svg { width: 20px; height: 20px; }
 
-/* v13: sökaren som avtryckare, självutlösare, mörkervarning */
-.sokare { cursor: pointer; }
+/* v13: självutlösare och mörkervarning */
 .glasknapp.timer { position: relative; width: auto; padding: 0 12px 0 10px; gap: 2px; border-radius: 22px; }
 .glasknapp.timer span { font-size: 14px; font-weight: 600; }
 .glasknapp.timer.pa { background: #FFD60A; color: #000; }
-.mork-varning, .tryck-tips { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; text-align: center; pointer-events: none; }
-.mork-varning { bottom: 64px; background: #FFD60A; color: #000; border-radius: 18px; }
-.tryck-tips { bottom: 16px; background: rgba(0,0,0,.55); color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.mork-varning { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; text-align: center; pointer-events: none; }
+.mork-varning { bottom: 16px; background: #FFD60A; color: #000; border-radius: 18px; }
 .nedrakning { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 120px; font-weight: 700; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.4); pointer-events: none; }
 
 /* Köparens vy: instruktionen ligger på bilden, så att köparen jämför direkt */

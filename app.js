@@ -326,12 +326,11 @@ async function vyKamera() {
       <div class="stapel mork" aria-hidden="true" style="flex: 1; margin: 0 8px">${Array.from({ length: ANTAL_STEG }, (_, i) => `<div class="${i < 1 ? 'klar' : ''}"></div>`).join('')}</div>
       <button class="glasknapp mork timer ${utkast.timer ? 'pa' : ''}" id="timer" type="button" aria-pressed="${utkast.timer}" aria-label="Självutlösare, 3 sekunder">${IKON_TIMER}<span>3</span></button>
     </header>
-    <div class="sokare" id="sokare" role="button" aria-label="Ta bild: ${skydda(instr)}" tabindex="-1">
+    <div class="sokare" id="sokare">
       <div class="vantar" id="vantar">${IKON_KAMERA_STOR}<span>Tillåt kameran för att fota live</span></div>
       <video id="video" autoplay playsinline muted></video>
       ${instruktionsruta}
       <div class="mork-varning" id="morkt" hidden>Det är mörkt. Tänd en lampa eller gå närmare ett fönster.</div>
-      ${nr === 0 && !utkast.omtag ? '<div class="tryck-tips" id="tips">Tryck var som helst i bilden för att fota</div>' : ''}
       <div class="nedrakning" id="nedrakning" hidden></div>
     </div>
     <div class="kamerarad">
@@ -394,7 +393,6 @@ async function vyKamera() {
   const taBild = () => {
     if (!video.videoWidth || upptagen) return; // videon har ingen bild ännu, eller en bild tas redan
     upptagen = true;
-    $('#tips')?.remove();
     if (!utkast.timer) { knapp(); return; }
     // Självutlösare: räkna ned 3, 2, 1
     const ruta = $('#nedrakning');
@@ -407,9 +405,7 @@ async function vyKamera() {
       clearInterval(tick); ruta.hidden = true; knapp();
     }, 1000);
   };
-  // Hela sökaren fungerar som avtryckare: ett stort mål när ena handen håller i varan
   $('#avtryckare').addEventListener('click', taBild);
-  $('#sokare').addEventListener('click', taBild);
 
   function knapp() {
     const data = tillJpeg(video, video.videoWidth, video.videoHeight);
