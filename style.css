@@ -1,0 +1,229 @@
+/* Fotad live – stil inspirerad av iOS (Apple Human Interface Guidelines, iOS 26)
+   - Systemtypsnittet (SF Pro på iPhone), stora rubriker
+   - Grupperade listor: vita rader på ljusgrå bakgrund
+   - Kapselformade knappar, tunna ikoner
+   - "Glas": halvgenomskinliga knappar och fält med oskärpa bakom, ovanpå innehåll
+   Blått används BARA för märkningen Fotad live, så att färgen alltid betyder samma sak. */
+:root {
+  --bakgrund: #F2F2F7;      /* iOS systemGroupedBackground */
+  --yta: #FFFFFF;
+  --text: #000000;
+  --text2: rgba(60, 60, 67, .62);  /* secondaryLabel */
+  --text3: rgba(60, 60, 67, .36);
+  --linje: rgba(60, 60, 67, .18);  /* separator */
+  --fyllning: rgba(118, 118, 128, .12);
+  --mork: #1C1C1E;
+  --live: #0071E3;
+  --radie: 22px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--bakgrund); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+a { color: inherit; }
+h1, h2 { margin: 0; letter-spacing: -0.02em; }
+h2 { font-size: 20px; }
+p { margin: 0; line-height: 1.45; color: var(--text2); }
+[hidden] { display: none !important; }
+button { font: inherit; }
+
+/* ---- Sidlayout ---- */
+.sida { max-width: 480px; margin: 0 auto; min-height: 100dvh; padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+.topp { display: flex; align-items: center; justify-content: space-between; min-height: 48px; gap: 12px; }
+.stor-titel { font-size: 34px; font-weight: 700; line-height: 1.1; padding: 0 4px; }
+.liten { font-size: 13px; color: var(--text2); }
+.etikett { font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--text2); }
+
+/* Runda glasknappar (tillbaka, info, stäng) */
+.glasknapp { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--text); text-decoration: none; cursor: pointer;
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 1px 1px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.08), inset 0 0 0 .5px rgba(255,255,255,.8); }
+.glasknapp.mork { background: rgba(60, 60, 60, .45); color: #fff; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18); }
+
+/* Stegstapel */
+.stapel { display: flex; gap: 4px; margin-top: -6px; padding: 0 4px; }
+.stapel div { flex: 1; height: 4px; border-radius: 2px; background: rgba(60, 60, 67, .14); }
+.stapel div.klar { background: var(--text); }
+.stapel.mork { margin: 0; padding: 0; }
+.stapel.mork div { background: rgba(255,255,255,.25); }
+.stapel.mork div.klar { background: #fff; }
+
+/* ---- Knappar: kapslar ---- */
+.knapp, .knapp2 { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 20px; border-radius: 999px; border: 0; font-size: 17px; font-weight: 600; text-decoration: none; cursor: pointer; transition: transform .12s, opacity .12s; }
+.knapp { background: var(--mork); color: #fff; }
+.knapp2 { background: var(--fyllning); color: var(--text); }
+.knapp:active, .knapp2:active, .listrad:active { transform: scale(.98); opacity: .85; }
+.knapp:disabled { opacity: .3; }
+.knappar { display: flex; flex-direction: column; gap: 10px; }
+.botten { margin: auto -16px 0; position: sticky; bottom: 0; padding: 12px 16px calc(4px + env(safe-area-inset-bottom));
+  background: rgba(242, 242, 247, .78); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.rakna { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--text); color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---- Märkningen – samma utseende överallt ---- */
+.markning { border: 0; font: inherit; cursor: default; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 6px 12px 6px 10px; border-radius: 999px; background: var(--live); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.markning svg { width: 15px; height: 15px; }
+.markning.paBild { position: absolute; top: 12px; left: 12px; box-shadow: 0 4px 14px rgba(0, 60, 140, .25); }
+.omarkt { display: inline-flex; align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: var(--fyllning); color: var(--text2); font-size: 13px; font-weight: 600; }
+
+/* ---- Grupperade listor (iOS "inset grouped") ---- */
+.grupp { background: var(--yta); border-radius: var(--radie); overflow: hidden; }
+.listrad, .formrad { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; background: none; color: var(--text); text-align: left; text-decoration: none; font-size: 17px; cursor: pointer; }
+.listrad + .listrad::before, .formrad + .formrad::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; border-top: .5px solid var(--linje); }
+.listrad:has(.ikonruta) + .listrad::before { left: 62px; }
+.listrad-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.listrad-text small { font-size: 15px; color: var(--text2); }
+.listrad-text .markning, .listrad-text .omarkt { margin-top: 4px; font-size: 12px; padding: 4px 9px; }
+.chevron { color: var(--text3); flex: none; }
+.ikonruta { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #fff; flex: none; }
+.annonsrad img { width: 64px; height: 80px; border-radius: 12px; object-fit: cover; background: #D6D6D2; flex: none; }
+
+/* Formulär som grupperad lista */
+.formrad { cursor: text; }
+.formrad > span:first-child { width: 64px; flex: none; }
+.formrad input, .formrad select { flex: 1; min-width: 0; height: 36px; border: 0; background: none; font: inherit; font-size: 17px; color: var(--text); text-align: right; outline: none; padding: 0; -webkit-appearance: none; appearance: none; }
+.formrad select { direction: rtl; cursor: pointer; }
+.formrad input::placeholder { color: var(--text3); }
+.formrad:focus-within { background: rgba(0,0,0,.02); }
+.med-enhet { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.med-enhet span { color: var(--text2); }
+
+/* ---- Startsidan ---- */
+.lofte { font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; color: var(--text2); padding: 0 4px; margin: -10px 0 8px; }
+.markningskort { padding: 4px 16px; }
+.markningskort-topp { min-height: 52px; display: flex; align-items: center; border-bottom: .5px solid var(--linje); }
+.markningskort-topp .markning { font-size: 15px; padding: 8px 14px 8px 12px; }
+.markningskort-topp + .rad { border-top: 0; }
+.listrad-varde { color: var(--text2); }
+.handling { margin-top: auto; padding-top: 8px; }
+.handling .knapp { width: 100%; min-height: 56px; }
+
+/* ---- Flikrad i glas, svävar över innehållet ---- */
+.sida.med-flikar { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.flikar { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 4px; padding: 5px; border-radius: 999px;
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 8px 28px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(255,255,255,.8); }
+.flik { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 100px; padding: 7px 18px; border-radius: 999px; text-decoration: none; font-size: 11px; font-weight: 600; color: var(--text2); }
+.flik svg { width: 22px; height: 22px; }
+.flik.aktiv { background: var(--fyllning); color: var(--text); }
+.tomt { flex-direction: column; gap: 12px; }
+
+/* ---- Infoark bakom (i) ---- */
+.ark { width: 100%; max-width: 480px; margin: auto auto 0; padding: 0; border: 0; border-radius: 34px 34px 0 0; max-height: 90dvh; background: var(--bakgrund); }
+.ark::backdrop { background: rgba(0, 0, 0, .3); }
+.ark-inne { padding: 8px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.ark p { color: var(--text); }
+.grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--text3); margin: 0 auto; }
+.ark fieldset { border: 0; margin: 0; padding: 4px 16px; background: var(--yta); border-radius: 16px; display: flex; flex-direction: column; }
+.ark legend { float: left; width: 100%; padding: 10px 0 4px; font-size: 13px; color: var(--text2); text-transform: uppercase; letter-spacing: .02em; }
+.ark label { display: flex; gap: 10px; align-items: center; font-size: 15px; min-height: 44px; }
+
+/* ---- Kameran ---- */
+.kamera { height: 100dvh; background: #000; color: #fff; display: flex; flex-direction: column; gap: 12px; padding: 6px 12px calc(16px + env(safe-area-inset-bottom)); }
+.sokare { position: relative; flex: 1; min-height: 0; border-radius: 28px; overflow: hidden; background: #1C1C1E; }
+.sokare video, .sokare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sokare::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.sokare.blixt::after { opacity: .85; transition: none; }
+.vantar { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.5); }
+.vantar svg { width: 44px; height: 44px; animation: andas 1.6s ease-in-out infinite; }
+@keyframes andas { 50% { opacity: .35; } }
+/* Instruktionen ligger som glas ovanpå kamerabilden */
+.instr-kort, .instr-chip { position: absolute; top: 12px; left: 12px; right: 12px; color: #fff;
+  background: rgba(30, 30, 30, .45); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22); }
+.instr-kort { display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; border-radius: 22px; }
+.instr-kort .etikett { color: rgba(255,255,255,.65); }
+.instr-kort strong { font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; }
+.instr-chip { width: fit-content; max-width: calc(100% - 24px); padding: 9px 16px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.kamerarad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; min-height: 84px; }
+.tummar { display: flex; gap: 6px; padding-left: 4px; }
+.tummar img, .tummar span { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1.5px solid rgba(255,255,255,.22); }
+.tummar img { border: 0; }
+.tummar span.aktiv { border: 2px solid #fff; }
+.avtryckare { justify-self: center; width: 78px; height: 78px; border-radius: 50%; border: 4px solid #fff; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.avtryckare span { display: block; width: 62px; height: 62px; border-radius: 50%; background: #fff; transition: transform .1s; }
+.avtryckare:active span { transform: scale(.9); }
+.avtryckare:disabled { opacity: .3; }
+.avtryckare:not(:disabled) { animation: avtryck 1.8s ease-in-out infinite; }
+@keyframes avtryck { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.4); } 50% { box-shadow: 0 0 0 12px rgba(255,255,255,0); } }
+.flygbild { position: fixed; z-index: 10; object-fit: cover; border-radius: 28px; transform-origin: 0 0; pointer-events: none; }
+.fel { padding: 14px 16px; border-radius: 16px; background: #FFE5E3; color: #8A1C12; line-height: 1.45; }
+
+/* Variant B: instruktionen stort före kameran */
+.instr-stor { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 0 12px; }
+.instr-stor h1 { font-size: 34px; line-height: 1.12; font-weight: 700; }
+.prickar { display: flex; gap: 8px; }
+.prick { width: 8px; height: 8px; border-radius: 50%; background: rgba(60,60,67,.2); }
+.prick.klar, .prick.nu { background: var(--text); }
+.prick.nu { width: 22px; border-radius: 4px; }
+.rund-knapp { width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--mork); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.rund-knapp svg { width: 30px; height: 30px; }
+
+/* ---- Om varan ---- */
+.bildrad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bildval { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; text-align: left; color: var(--text); cursor: pointer; }
+.bildval-ram { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #D6D6D2; }
+.bildval-ram img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.omtag-ikon { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.bildval-text { font-size: 12px; line-height: 1.3; color: var(--text2); padding: 0 2px; }
+
+/* ---- Annonsen ---- */
+.galleri { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+.galleri::-webkit-scrollbar { display: none; }
+.bild { flex: 0 0 80%; margin: 0; scroll-snap-align: center; }
+.bildram { position: relative; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: #D6D6D2; }
+.bildram img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bild figcaption { margin-top: 8px; padding: 0 4px; font-size: 13px; color: var(--text2); }
+.pris { font-size: 17px; color: var(--text2); }
+.forklaring-b, .forklaring-a { background: var(--yta); border-radius: var(--radie); }
+.forklaring-b { padding: 4px 16px; }
+.rad { display: flex; gap: 12px; align-items: center; min-height: 48px; font-size: 15px; color: var(--text); }
+.rad + .rad { border-top: .5px solid var(--linje); }
+.rad svg { flex: none; }
+.forklaring-a summary { min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; }
+.forklaring-a summary .markning { align-self: center; }
+.forklaring-a summary::-webkit-details-marker { display: none; }
+.forklaring-a summary > svg { color: var(--text3); transition: transform .2s; }
+.forklaring-a[open] summary > svg { transform: rotate(180deg); }
+.forklaring-a .inne { padding: 0 16px 4px; border-top: .5px solid var(--linje); }
+.vy-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.banner { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 16px; background: var(--yta); font-weight: 600; }
+
+/* ---- Reservväg och tomt läge ---- */
+.nekad-bild, .tomt { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text3); }
+.nekad-bild svg, .tomt svg { width: 88px; height: 88px; }
+.knapp2 .omarkt { align-self: center; background: rgba(118,118,128,.16); padding: 3px 8px; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) { .avtryckare, .vantar svg { animation: none; } .knapp, .knapp2, .listrad { transition: none; } }
+
+/* ---- Annonsen ---- */
+.annons-info { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.annons-info h1 { font-size: 24px; font-weight: 700; }
+.annons-info .pris { font-size: 22px; font-weight: 600; color: var(--text); }
+.markning[data-forklara] { cursor: pointer; }
+.bild figcaption strong { color: var(--text); font-weight: 600; }
+
+/* Märkningen som knapp: ⓘ visar att den går att trycka på */
+.markning-info { display: inline-flex; margin-left: 2px; opacity: .85; }
+.markning-info svg { width: 15px; height: 15px; }
+/* Startsidans tre steg */
+.steg-rad { cursor: default; }
+.steg-nr { width: 28px; height: 28px; border-radius: 50%; background: var(--fyllning); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; flex: none; }
+.steg-rad .listrad-text { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+.steg-rad .listrad-text .markning { margin-top: 0; font-size: 12px; padding: 4px 9px; }
+/* Text medan kameran startar */
+.vantar { flex-direction: column; gap: 12px; text-align: center; padding: 0 32px; font-size: 15px; font-weight: 500; }
+
+/* Kategori: tre stora kort som fyller skärmen, med exempel på instruktion */
+.katkort-lista { flex: 1; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+.katkort { flex: 1; max-height: 190px; min-height: 104px; display: flex; align-items: center; gap: 16px; padding: 18px 18px 18px 20px; border: 0; border-radius: 24px; background: var(--yta); color: var(--text); text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: transform .12s; }
+.katkort:active { transform: scale(.98); }
+.katkort-ikon { width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; flex: none; color: var(--kat); background: color-mix(in srgb, var(--kat) 15%, white); }
+.katkort-ikon svg { width: 30px; height: 30px; }
+.katkort-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.katkort-text strong { font-size: 22px; letter-spacing: -0.01em; }
+.katkort-text small { font-size: 15px; line-height: 1.35; color: var(--text2); }
+.start-fot { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; padding: 4px 0 8px; }
+.start-fot .markning { font-size: 12px; padding: 4px 9px; }
+.topp .vy-chip { text-decoration: none; color: var(--text); }
+.vy-chip .rakna { min-width: 20px; height: 20px; font-size: 12px; }

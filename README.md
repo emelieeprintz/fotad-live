@@ -1,0 +1,40 @@
+# Fotad live
+
+Designkoncept för äkta annonsbilder vid köp och försäljning mellan privatpersoner.
+Kursprojekt i ET300I, Högskolan Kristianstad.
+
+Webbappen följer projektplanen och har två flöden:
+
+- **Säljflödet:** säljaren väljer kategori, får en slumpad instruktion per bild,
+  fotograferar varan med live-tagning och publicerar en annons märkt "Fotad live" med datum.
+- **Köpflödet:** köparen ser annonsen, vilken instruktion säljaren fick för varje bild
+  och vad märkningen innebär och inte innebär.
+
+Fungerar inte kameran kan säljaren ladda upp bilder, men då får annonsen ingen märkning.
+
+## Filer
+
+- `index.html` – sidan som laddas
+- `style.css` – utseendet
+- `app.js` – all logik: skärmar, kamera, lagring
+
+Ingen server, inga externa tjänster och ingen AI. Bilder och annonser sparas bara i
+webbläsarens lagring (localStorage) på den enhet som används.
+
+## Publicera med GitHub Pages
+
+1. Skapa ett nytt publikt repository på github.com, till exempel `fotad-live`.
+2. Välj **Add file › Upload files** och dra in `index.html`, `style.css`, `app.js` och `README.md`. Välj **Commit changes**.
+3. Gå till **Settings › Pages**. Under *Build and deployment* väljer du *Deploy from a branch*, branch `main` och mappen `/ (root)`. Spara.
+4. Efter någon minut finns sidan på `https://<ditt-användarnamn>.github.io/fotad-live/`.
+5. Öppna länken i ett privat fönster för att kontrollera att den fungerar utan inloggning.
+
+Kameran kräver https, vilket GitHub Pages ger automatiskt.
+
+## Testinställningar
+
+Under (i) på startsidan går det att byta mellan
+- kameravy A (instruktionen över kamerabilden) och B (instruktionen före kameran)
+- märkningen i annonsen A (tryck på märkningen för förklaring) och B (förklaringen syns i annonsen).
+
+Där finns också knappen för att radera all testdata, som används efter användartesterna.
