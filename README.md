@@ -5,13 +5,21 @@ Kursprojekt i ET300I, Högskolan Kristianstad.
 
 Webbappen följer projektplanen och har två flöden. Den är avgränsad till kläder och skor, i sex kategorier: överdelar, underdelar, klänningar, ytterkläder, skor och accessoarer.
 
+Appen har tre flikar: **Köp** (startsidan), **Sälj** och **Mina annonser**.
+
 - **Säljflödet:** säljaren trycker på Sälj ett plagg. Första gången förklaras kameran innan
-  webbläsaren frågar om tillstånd. Bild 1 får en slumpad allmän instruktion, sedan väljer säljaren
-  kategori, och bild 2 och 3 får slumpade instruktioner för kategorin, med en rad om varför köpare
-  vill se detaljen. I granskningen kan säljaren ta om bilder och lägga till upp till tre extra
-  livebilder. Sedan storlek, skick, pris och titel, förhandsvisning och publicering.
-- **Köpflödet:** köparen ser annonsen med instruktion och klockslag på varje bild,
-  och vad märkningen innebär och inte innebär. Köp-listan kan filtreras på Fotad live.
+  webbläsaren frågar om tillstånd. Bild 1 visar varan med ett slumpat antal fingrar bredvid,
+  sedan väljer säljaren kategori, och bild 2 och 3 får slumpade instruktioner för kategorin.
+  I granskningen kan säljaren ta om bilder och lägga till upp till tre extra livebilder. Sedan
+  storlek, skick, pris och titel, förhandsvisning och publicering. Bilderna kan inte ändras
+  efter publiceringen, bara texten.
+- **Köpflödet:** köparen ser annonserna i ett bildrutnät, märkta först. I annonsen står
+  instruktionen på varje bild, hur många bilder som togs inom hur lång tid (inga klockslag),
+  och att märkningen inte intygar skicket. Köparen kan säga till om bilderna inte följer
+  instruktionerna.
+
+Live-tagning går bara på mobilen. En webbapp kan inte kontrollera att kameran är äkta, och på en
+dator kan ett program utge sig för att vara en kamera.
 
 Fungerar inte kameran kan säljaren ladda upp bilder, men då får annonsen ingen märkning.
 

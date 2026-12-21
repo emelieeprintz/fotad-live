@@ -38,11 +38,17 @@ const NYCKEL_KAMERAINTRO = 'fotadlive.kameraintro'; // har säljaren sett förkl
 // hand i bilden – så att en färdig bild från nätet sällan passar.
 
 // Första bilden tas innan kategorin är vald: en allmän instruktion som passar alla varor. En av fem slumpas.
-const ALLMANNA = ['Lägg varan på golvet och fotografera hela den uppifrån', 'Håll upp varan med en hand så att hela den syns', 'Lägg handen bredvid varan och fotografera båda', 'Fotografera varan från sidan med handen på den', 'Lägg varan på ett bord och fotografera den snett ovanifrån'];
+// Första bilden har ett slumpat antal fingrar bredvid varan (1–5). En bild som förberetts i förväg
+// kan inte veta antalet, så den som vill fotografera en skärm måste skapa en ny falsk bild för varje annons.
+// Varan ligger ner, så att ena handen är fri för fingrarna och den andra håller telefonen.
+const ALLMANNA = ['Lägg varan på golvet och håll upp {f} bredvid den', 'Lägg varan på ett bord och visa {f} bredvid den', 'Lägg varan platt och fotografera den uppifrån, med {f} bredvid'];
+const FINGRAR = ['ett finger', 'två fingrar', 'tre fingrar', 'fyra fingrar', 'fem fingrar'];
+const forstaInstruktion = () => blanda(ALLMANNA)[0].replace('{f}', blanda(FINGRAR)[0]);
 
 // Varför köparen vill se detaljen. Visas under instruktionen, så att den känns som hjälp och inte som kontroll.
 // Reglerna går efter ord i instruktionen; den första som passar används.
 const VARFOR = [
+  [/finger|fingrar/, 'Fingrarna visar att bilden tas just nu'],
   [/lappen med tvättråd/, 'Köpare vill se material och tvättråd'],
   [/lappen eller märket|märket/, 'Märket visar vad varan är'],
   [/lappen i nacken|storleken/, 'Köpare vill se storleken'],
@@ -110,7 +116,6 @@ function nyttUtkast() {
 }
 const antalTagna = () => utkast.bilder.slice(0, ANTAL_BILDER).filter(Boolean).length;
 const antalExtra = () => utkast.bilder.slice(ANTAL_BILDER).filter(Boolean).length;
-const klockslag = tid => new Date(tid).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
 
 /* ---------- 3. Hjälpfunktioner och ikoner ---------- */
 
@@ -137,6 +142,9 @@ const svg = (inne, storlek = 22, extra = '') => `<svg width="${storlek}" height=
 const IKON_KAMERA = svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 16);
 const IKON_KAMERA_STOR = svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 26);
 const IKON_KAMERA_AV = svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M3 3l18 18"/>', 48, 'stroke-width="1.6"');
+const IKON_PLUS = svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>');
+const IKON_MINA = svg('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>');
+const IKON_FLAGGA = svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 18);
 const IKON_TIMER = svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>', 22);
 const IKON_TILLBAKA = svg('<path d="M15 5l-7 7 7 7"/>');
 const IKON_STANG = svg('<path d="M6 6l12 12M18 6L6 18"/>');
@@ -170,11 +178,12 @@ function sidhuvud(tillbaka, steg, hoger = '') {
   return `<header class="topp">${knapp}${hoger}</header>${stapel}`;
 }
 
-// Flikrad längst ned: Sälj och Köp, de två flödena
+// Flikrad längst ned: Köp är startsidan, Sälj är en handling, egna annonser har ett eget ställe.
+// Så skulle Fotad live sitta i en plattform: ett steg i säljflödet och en märkning i köpflödet.
 function flikrad(aktiv) {
   const flik = (namn, href, ikon, text) =>
     `<a class="flik${aktiv === namn ? ' aktiv' : ''}" href="${href}"${aktiv === namn ? ' aria-current="page"' : ''}>${ikon}<span>${text}</span></a>`;
-  return `<nav class="flikar" aria-label="Huvudmeny">${flik('salj', '#/', IKON_KAMERA, 'Sälj')}${flik('kop', '#/annonser', IKON_KOP, 'Köp')}</nav>`;
+  return `<nav class="flikar" aria-label="Huvudmeny">${flik('kop', '#/', IKON_KOP, 'Köp')}${flik('salj', '#/salj', IKON_PLUS, 'Sälj')}${flik('mina', '#/mina', IKON_MINA, 'Mina annonser')}</nav>`;
 }
 
 // Märkningen. Som knapp öppnar den förklaringen.
@@ -188,15 +197,17 @@ function markning(tid, { paBild = false, knapp = false } = {}) {
 }
 
 // Vad märkningen intygar och inte intygar (projektplanen 2.4 och 2.5)
-// Tidsintervallet då bilderna togs, till exempel "kl. 14.30–14.33"
-const tidsspann = annons => {
+// Att bilderna togs i en följd, utan klockslag. Projektplanen (3.1): märkningen ska avslöja
+// så lite som möjligt om säljaren, därför visas hur lång tid fotograferingen tog men inte när.
+const tidsrad = annons => {
   const tider = annons.bilder.map(b => b.tid).filter(Boolean);
   if (!tider.length) return '';
-  const [forst, sist] = [klockslag(Math.min(...tider)), klockslag(Math.max(...tider))];
-  return forst === sist ? `kl. ${forst}` : `kl. ${forst}–${sist}`;
+  const minuter = Math.max(1, Math.ceil((Math.max(...tider) - Math.min(...tider)) / 60000));
+  const antal = `${tider.length} ${tider.length === 1 ? 'bild' : 'bilder'}`;
+  return minuter <= 1 ? `${antal} tagna inom en minut` : `${antal} tagna inom ${minuter} minuter`;
 };
 const forklaringsrader = (tid, annons) => `
-  <div class="rad">${IKON_JA}<span>Fotad i appens kamera ${datumText(tid)}${annons ? ', ' + tidsspann(annons) : ''}</span></div>
+  <div class="rad">${IKON_JA}<span>Fotad i appens kamera ${datumText(tid)}${annons ? '. ' + tidsrad(annons) : ''}</span></div>
   <div class="rad">${IKON_JA}<span>Säljaren följde en slumpad instruktion per bild</span></div>
   <div class="rad" style="color: var(--text2)">${IKON_NEJ}<span>Garanterar inte skicket</span></div>
   <div class="rad" style="color: var(--text2)">${IKON_NEJ}<span>Kan inte se om kameran fotade en skärm</span></div>`;
@@ -273,7 +284,7 @@ function stoppaKamera() {
 
 // Avbryt säljflödet. Finns det tagna bilder frågar appen först, så att ingen förlorar arbete av misstag.
 function avbrytFraga() {
-  if (!utkast || !utkast.bilder.some(Boolean)) { utkast = null; location.hash = '#/'; return; }
+  if (!utkast || !utkast.bilder.some(Boolean)) { utkast = null; location.hash = '#/salj'; return; }
   let ark = $('#avbrytark');
   if (!ark) {
     document.body.insertAdjacentHTML('beforeend', `<dialog class="ark" id="avbrytark" aria-labelledby="avbryt-rubrik">
@@ -290,26 +301,29 @@ function avbrytFraga() {
     ark = $('#avbrytark');
     ark.addEventListener('close', () => ark.remove());
     $('#fortsatt').addEventListener('click', () => ark.close());
-    $('#slang').addEventListener('click', () => { ark.close(); utkast = null; stoppaKamera(); location.hash = '#/'; });
+    $('#slang').addEventListener('click', () => { ark.close(); utkast = null; stoppaKamera(); location.hash = '#/salj'; });
   }
   ark.showModal();
 }
 
+// Live-tagning bara på mobilen. En webbapp kan inte kontrollera att kameran är äkta, och på en dator
+// kan ett program utge sig för att vara en kamera. Kontrollen går att lura, men stänger den enklaste vägen.
+const arMobil = () => navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches;
+
 // Startar säljflödet. Första gången visas en kort förklaring av kameran innan webbläsaren frågar.
 function borjaSalja() {
   nyttUtkast();
-  utkast.instruktioner = [blanda(ALLMANNA)[0]]; // bild 2 och 3 får instruktioner när kategorin är vald
+  if (!arMobil() && !installningar().testlage) { location.hash = '#/salj/dator'; return; }
+  utkast.instruktioner = [forstaInstruktion()]; // bild 2 och 3 får instruktioner när kategorin är vald
   location.hash = localStorage.getItem(NYCKEL_KAMERAINTRO) ? '#/salj/kamera' : '#/salj/kameraintro';
 }
 
-// Startsida (Sälj): visar resultatet, en märkt annons, i stället för att förklara stegen.
+// Sälj: visar resultatet, en märkt annons, i stället för att förklara stegen.
 // En enda huvudhandling: Sälj ett plagg.
 function vyStart() {
-  const antal = hamtaAnnonser().length;
   const exempel = 'Håll lappen med tvättråd mellan två fingrar och fotografera den';
   app.innerHTML = `<main class="sida med-flikar">
-    <header class="topp">
-      ${antal ? `<a class="vy-chip" href="#/annonser">Mina annonser <span class="rakna">${antal}</span></a>` : '<span></span>'}
+    <header class="topp"><span></span>
       <button class="glasknapp" id="info" type="button" aria-label="Om Fotad live">${IKON_INFO}</button></header>
     ${installningar().testlage ? '<p class="testlage-flagga">Testläge på: kameran kan hoppas över. Stäng av under (i) före användartester.</p>' : ''}
     <h1 class="stor-titel">Sälj kläder och skor</h1>
@@ -328,6 +342,22 @@ function vyStart() {
   kopplaInfoark();
 }
 
+// På en dator: förklara varför märkningen kräver mobilen, och erbjud uppladdning utan märkning
+function vyDator() {
+  app.innerHTML = `<main class="sida">
+    <header class="topp"><a href="#/salj" class="glasknapp" aria-label="Tillbaka">${IKON_TILLBAKA}</a></header>
+    <div class="intro">
+      <div class="intro-ikon">${IKON_KAMERA_STOR}</div>
+      <h1 class="stor-titel">Fotad live kräver mobilen</h1>
+      <p class="ingress">På en dator kan ett program låtsas vara en kamera. Därför går det bara att fota live med mobilens kamera.</p>
+      <p>Öppna sidan på mobilen: <strong>emelieeprintz.github.io/fotad-live</strong></p>
+    </div>
+    <div class="handling knappar">
+      <a class="knapp2" href="#/salj/nekad">Ladda upp utan märkning</a>
+    </div>
+  </main>`;
+}
+
 // Förklaring av kameran, bara första gången: varför appen vill använda kameran och vad som händer med bilderna
 function vyKameraintro() {
   app.innerHTML = `<main class="sida">
@@ -343,7 +373,7 @@ function vyKameraintro() {
     </div>
     <div class="handling knappar">
       <button class="knapp" id="slapa" type="button">${IKON_KAMERA}Slå på kameran</button>
-      <a class="knapp2" href="#/">Inte nu</a>
+      <a class="knapp2" href="#/salj">Inte nu</a>
     </div>
   </main>`;
   $('#slapa').addEventListener('click', () => {
@@ -392,7 +422,7 @@ async function vyKamera() {
   const variant = extra ? 'A' : installningar().kamera;
   const instr = extra ? null : utkast.instruktioner[nr];
   const franGranska = extra || utkast.omtag != null; // då leder krysset tillbaka till granskningen
-  const tillbaka = franGranska ? '#/salj/granska' : '#/';
+  const tillbaka = franGranska ? '#/salj/granska' : '#/salj';
   const prickar = Array.from({ length: ANTAL_BILDER }, (_, i) => `<span class="prick ${utkast.bilder[i] && i !== nr ? 'klar' : ''} ${i === nr ? 'nu' : ''}"></span>`).join('');
 
   // Variant B: instruktionen visas först, stort
@@ -546,7 +576,7 @@ async function vyKamera() {
 // Reservväg: kameran nekad eller fungerar inte. Uppladdade bilder får ingen märkning.
 function vyNekad() {
   app.innerHTML = `<main class="sida">
-    ${sidhuvud('#/', 1)}
+    ${sidhuvud('#/salj', 1)}
     <div class="nekad-bild">${IKON_KAMERA_AV}</div>
     <h1 class="stor-titel" style="text-align: center">Kameran är avstängd</h1>
     <p style="text-align: center">Slå på den under Inställningar › Safari › Kamera.<br>Utan kameran kan annonsen inte märkas.</p>
@@ -581,7 +611,7 @@ function vyGranska() {
         <img src="${b.data}" alt=""><span class="omtag-ikon">${IKON_OMTAG}</span>
       </button>
       ${b.extra ? `<button class="ta-bort" type="button" data-tabort="${i}" aria-label="Ta bort extra bild">${IKON_STANG}</button>` : ''}
-      <figcaption>${b.extra ? 'Extra bild' : skydda(b.instruktion)}<small>Fotad kl. ${klockslag(b.tid)}</small></figcaption>
+      <figcaption>${b.extra ? 'Extra bild' : skydda(b.instruktion)}</figcaption>
     </figure>` : '').join('');
   const kanLaggaTill = antalExtra() < MAX_EXTRA;
   app.innerHTML = `<main class="sida">
@@ -621,7 +651,7 @@ function vyUppgifter() {
   if (utkast.titelAuto) utkast.titel = titelForslag();
   const uppladdade = utkast.live ? '' : `<div class="bildrad">${utkast.bilder.map((b, i) => `<div class="bildval"><span class="bildval-ram"><img src="${b.data}" alt="Bild ${i + 1}"></span></div>`).join('')}</div><span class="omarkt">Ingen märkning</span>`;
   app.innerHTML = `<main class="sida">
-    ${sidhuvud(utkast.live ? '#/salj/granska' : '#/', 3)}
+    ${sidhuvud(utkast.live ? '#/salj/granska' : '#/salj', 3)}
     <h1 class="stor-titel">Om varan</h1>
     ${uppladdade}
     <form id="form" class="form" novalidate>
@@ -707,7 +737,8 @@ function visaPublicerad(annons) {
         ${annons.live ? `<span class="stampel">${markning(annons.tid)}</span>` : ''}</div>
     </div>
     <h1 class="stor-titel" style="text-align: center">${annons.live ? 'Din annons är Fotad live' : 'Din annons är publicerad'}</h1>
-    <p class="lofte" style="text-align: center">${annons.live ? 'Köparen ser att bilderna togs i appen, ' + tidsspann(annons) + '.' : 'Den har ingen märkning, eftersom bilderna laddades upp.'}</p>
+    ${annons.live ? '<p class="beloning">Din annons visas före annonser utan märkning, och syns när köpare väljer <strong>Bara Fotad live</strong>.</p>' : ''}
+    <p class="lofte" style="text-align: center">${annons.live ? 'Köparen ser att bilderna togs i appen: ' + tidsrad(annons).toLowerCase() + '.' : 'Den har ingen märkning, eftersom bilderna laddades upp.'}</p>
     <div class="handling knappar">
       <a class="knapp" href="#/annons/${annons.id}/ny">Visa annonsen</a>
       <button class="knapp2" id="igen" type="button">Sälj ett till</button>
@@ -718,7 +749,7 @@ function visaPublicerad(annons) {
 
 /* ---------- 6. Köpflödet ---------- */
 
-// Annonsen som köparen ser den: instruktionen vid varje bild och vad märkningen innebär.
+// Annonsen som köparen ser den. Bilderna i full bredd, priset störst, sedan märkningen och dess gräns.
 function annonsHtml(annons) {
   const antal = annons.bilder.length;
   const bilder = annons.bilder.map((b, i) => {
@@ -726,24 +757,48 @@ function annonsHtml(annons) {
     return `<figure class="bild">
       <div class="bildram">
         <img src="${b.data}" alt="Bild ${i + 1} av ${antal}${instr ? ': ' + skydda(instr) : ''}">
-        ${annons.live && i === 0 ? markning(annons.tid, { paBild: true, knapp: true }) : ''}
-        ${annons.live && (instr || b.extra) ? `<figcaption class="pa-bild"><span>${b.extra ? 'Extra bild, fotad live' : 'Instruktion till säljaren'}${b.tid ? ` · kl. ${klockslag(b.tid)}` : ''}</span>${instr ? `<strong>${skydda(instr)}</strong>` : ''}</figcaption>` : ''}
+        ${annons.live && (instr || b.extra) ? `<figcaption class="pa-bild"><span>${b.extra ? 'Extra bild, fotad live' : 'Instruktion till säljaren'}</span>${instr ? `<strong>${skydda(instr)}</strong>` : ''}</figcaption>` : ''}
       </div>
     </figure>`;
   }).join('');
-  // Variant B: förklaringen syns direkt. Variant A: tryck på märkningen för att se den.
+  const prickar = antal > 1 ? `<div class="prickar" aria-hidden="true">${annons.bilder.map((_, i) => `<span class="${i === 0 ? 'aktiv' : ''}"></span>`).join('')}</div>` : '';
+  // Märkningens gräns syns alltid (Höltervennhoff m.fl. 2026). Variant B visar dessutom hela listan direkt.
   const varB = installningar().markning === 'B';
-  const forklaring = annons.live
-    ? (varB ? `<div class="grupp forklaring-b">${forklaringsrader(annons.tid, annons)}</div>` : '')
-    : '<span class="omarkt">Ingen märkning</span>';
+  const markningsdel = annons.live
+    ? `<div class="markning-sammanfattning">
+        ${markning(annons.tid, { knapp: true })}
+        <p>${tidsrad(annons)}. <strong>Intygar inte skicket.</strong></p>
+      </div>
+      ${varB ? `<div class="grupp forklaring-b">${forklaringsrader(annons.tid, annons)}</div>` : ''}
+      <button class="sag-till" type="button" id="sagtill">${IKON_FLAGGA}<span>Visar bilderna något annat än instruktionerna?</span></button>`
+    : '<span class="omarkt">Ingen märkning</span><p class="liten">Bilderna laddades upp, så det går inte att se när eller hur de togs.</p>';
   return `
-    <div class="galleri">${bilder}</div>
+    <div class="galleri" id="galleri">${bilder}</div>
+    ${prickar}
     <div class="annons-info">
-      <h1>${skydda(annons.titel)}</h1>
       <p class="pris">${skydda(annons.pris)} kr</p>
+      <h1>${skydda(annons.titel)}</h1>
       <p class="liten">${[annons.storlek && 'Storlek ' + annons.storlek, annons.skick, KATEGORIER[annons.kategori]?.namn].filter(Boolean).map(skydda).join(' · ')}</p>
     </div>
-    ${forklaring}`;
+    ${markningsdel}`;
+}
+
+// Köparen kan säga till. Bedömningen stannar hos köparen (Wärnestål 2021), men plattformen får en signal.
+// I prototypen sparas rapporten bara på enheten.
+function sagTillBlad() {
+  return `<dialog class="ark" id="sagtillark" aria-labelledby="sagtill-rubrik">
+    <form method="dialog" class="ark-inne" id="sagtillform">
+      <div class="grabber" aria-hidden="true"></div>
+      <header class="topp"><h2 id="sagtill-rubrik">Säg till om annonsen</h2><button class="glasknapp" value="avbryt" aria-label="Stäng">${IKON_STANG}</button></header>
+      <p>Vad stämmer inte? Plattformen granskar annonsen. Säljaren ser inte vem som sa till.</p>
+      <fieldset>
+        <label><input type="radio" name="skal" value="instruktion" required> En bild följer inte instruktionen</label>
+        <label><input type="radio" name="skal" value="skarm"> En bild verkar vara ett foto av en skärm</label>
+        <label><input type="radio" name="skal" value="annat"> Något annat</label>
+      </fieldset>
+      <button class="knapp" value="skicka" type="submit">Skicka</button>
+    </form>
+  </dialog>`;
 }
 
 // Bladet som öppnas när köparen trycker på märkningen
@@ -757,6 +812,30 @@ function forklaringsblad(annons) {
       <p class="liten">Märkningen visar hur bilderna togs, inte vad de visar. Jämför varje bild med instruktionen som står på den.</p>
     </div>
   </dialog>`;
+}
+
+// Prickarna under galleriet följer bilden som syns
+function kopplaGalleri() {
+  const g = $('#galleri'), prickar = document.querySelectorAll('.prickar span');
+  if (!g || !prickar.length) return;
+  g.addEventListener('scroll', () => {
+    const i = Math.round(g.scrollLeft / g.clientWidth);
+    prickar.forEach((p, j) => p.classList.toggle('aktiv', i === j));
+  }, { passive: true });
+}
+
+function kopplaSagTill(annons) {
+  const ark = $('#sagtillark');
+  if (!ark) return;
+  $('#sagtill').addEventListener('click', () => ark.showModal());
+  ark.addEventListener('close', () => {
+    if (ark.returnValue !== 'skicka') return;
+    const val = new FormData($('#sagtillform')).get('skal');
+    const rapporter = lasJson('fotadlive.rapporter', []);
+    rapporter.push({ annons: annons.id, skal: val, tid: Date.now() });
+    localStorage.setItem('fotadlive.rapporter', JSON.stringify(rapporter));
+    $('#sagtill').outerHTML = `<p class="tack">${IKON_JA}<span>Tack. Plattformen granskar annonsen.</span></p>`;
+  });
 }
 
 function kopplaForklaring() {
@@ -786,17 +865,17 @@ function exempelAnnonser() {
 }
 const allaAnnonser = () => [...hamtaAnnonser(), ...exempelAnnonser()];
 
-// Köp: lista med annonser
-let bara_live = false; // filter i Köp-listan
+// Köp (startsidan): bildrutnät. Märkta annonser visas först, som en belöning för den ärliga säljaren.
+let bara_live = false; // filter i Köp
+const kort = a => `
+  <a class="kort" href="#/annons/${a.id}">
+    <span class="kort-bild"><img src="${a.bilder[0]?.data || ''}" alt="">${a.live ? `<span class="markning mini">${IKON_KAMERA}Fotad live</span>` : ''}</span>
+    <span class="kort-pris">${skydda(a.pris)} kr</span>
+    <span class="kort-titel">${skydda(a.titel)}</span>
+    <span class="kort-meta">${[a.storlek && 'Storlek ' + a.storlek, a.skick, a.exempel && 'Exempel'].filter(Boolean).map(skydda).join(' · ')}</span>
+  </a>`;
 function vyAnnonser() {
-  const annonser = allaAnnonser().filter(a => !bara_live || a.live);
-  const rader = annonser.map(a => `
-    <a class="listrad annonsrad" href="#/annons/${a.id}">
-      <img src="${a.bilder[0]?.data || ''}" alt="">
-      <span class="listrad-text"><strong>${skydda(a.titel)}</strong><small>${skydda(a.pris)} kr · ${skydda(a.skick)}${a.exempel ? ' · Exempel' : ''}</small>
-        ${a.live ? markning(a.tid) : '<span class="omarkt">Ingen märkning</span>'}</span>
-      ${IKON_CHEVRON}
-    </a>`).join('');
+  const annonser = allaAnnonser().filter(a => !bara_live || a.live).sort((x, y) => (y.live ? 1 : 0) - (x.live ? 1 : 0));
   app.innerHTML = `<main class="sida med-flikar">
     <header class="topp"></header>
     <h1 class="stor-titel">Köp</h1>
@@ -804,26 +883,82 @@ function vyAnnonser() {
       <button type="button" class="${bara_live ? '' : 'vald'}" data-filter="alla" aria-pressed="${!bara_live}">Alla</button>
       <button type="button" class="${bara_live ? 'vald' : ''}" data-filter="live" aria-pressed="${bara_live}">Bara Fotad live</button>
     </div>
-    ${annonser.length ? `<div class="grupp">${rader}</div>` : `<div class="tomt">${IKON_KOP}<p>Inga annonser än</p></div>`}
+    ${annonser.length ? `<div class="rutnat">${annonser.map(kort).join('')}</div>` : `<div class="tomt">${IKON_KOP}<p>Inga annonser än</p></div>`}
   </main>
   ${flikrad('kop')}`;
   document.querySelectorAll('[data-filter]').forEach(k => k.addEventListener('click', () => { bara_live = k.dataset.filter === 'live'; visa(); }));
+}
+
+// Mina annonser: säljarens egna annonser
+function vyMina() {
+  const egna = hamtaAnnonser();
+  app.innerHTML = `<main class="sida med-flikar">
+    <header class="topp"></header>
+    <h1 class="stor-titel">Mina annonser</h1>
+    ${egna.length ? `<div class="rutnat">${egna.map(kort).join('')}</div>`
+      : `<div class="tomt">${IKON_MINA}<p>Du har inga annonser än</p><a class="knapp" href="#/salj">Sälj ett plagg</a></div>`}
+  </main>
+  ${flikrad('mina')}`;
+}
+
+// Ändra en egen annons: texten går att ändra, bilderna inte, så att märkningen förblir sann
+function vyAndra(id) {
+  const annonser = hamtaAnnonser();
+  const annons = annonser.find(a => a.id === id);
+  if (!annons) { location.hash = '#/mina'; return; }
+  const skick = ['Nyskick', 'Mycket bra', 'Bra', 'Använd'];
+  const storlekar = storlekarFor(annons.kategori);
+  const knapprad = (namn, val, vald) => val.map(v => `<button type="button" class="val ${vald === v ? 'vald' : ''}" data-${namn}="${v}" aria-pressed="${vald === v}">${v}</button>`).join('');
+  app.innerHTML = `<main class="sida">
+    <header class="topp"><a href="#/annons/${id}" class="glasknapp" aria-label="Tillbaka">${IKON_TILLBAKA}</a></header>
+    <h1 class="stor-titel">Ändra annons</h1>
+    <p class="liten">Bilderna kan inte ändras. Då skulle märkningen inte längre stämma. Vill du byta bilder skapar du en ny annons.</p>
+    <form id="form" class="form" novalidate>
+      <div class="falt"><span class="falt-namn">Storlek</span><div class="valrad ${storlekar.length > 6 ? 'rulla' : ''}">${knapprad('storlek', storlekar, annons.storlek)}</div></div>
+      <div class="falt"><span class="falt-namn">Skick</span><div class="valrad delad">${knapprad('skick', skick, annons.skick)}</div></div>
+      <div class="grupp">
+        <label class="formrad"><span>Pris</span><span class="med-enhet"><input id="pris" inputmode="numeric" maxlength="6" value="${skydda(annons.pris)}"><span>kr</span></span></label>
+        <label class="formrad"><span>Titel</span><input id="titel" maxlength="60" value="${skydda(annons.titel)}"></label>
+      </div>
+      <div class="botten knappar"><button class="knapp" type="submit">Spara</button><button class="knapp2 fara-text" type="button" id="tabort">Ta bort annonsen</button></div>
+    </form>
+  </main>`;
+  ['storlek', 'skick'].forEach(namn => document.querySelectorAll(`[data-${namn}]`).forEach(k => k.addEventListener('click', () => {
+    annons[namn] = k.dataset[namn];
+    document.querySelectorAll(`[data-${namn}]`).forEach(x => { x.classList.toggle('vald', x === k); x.setAttribute('aria-pressed', x === k); });
+  })));
+  $('#form').addEventListener('submit', e => {
+    e.preventDefault();
+    annons.titel = $('#titel').value.trim() || annons.titel;
+    annons.pris = $('#pris').value.replace(/\D/g, '') || annons.pris;
+    sparaAnnonser(annonser);
+    location.hash = `#/annons/${id}`;
+  });
+  $('#tabort').addEventListener('click', () => {
+    if (!confirm('Ta bort annonsen? Det går inte att ångra.')) return;
+    sparaAnnonser(annonser.filter(a => a.id !== id));
+    location.hash = '#/mina';
+  });
 }
 
 // Köp: en annons
 function vyAnnons(id, ny) {
   const annons = allaAnnonser().find(a => a.id === id);
   if (!annons) {
-    app.innerHTML = `<main class="sida"><header class="topp"><a href="#/annonser" class="glasknapp" aria-label="Tillbaka">${IKON_TILLBAKA}</a></header><h1 class="stor-titel">Annonsen finns inte</h1></main>`;
+    app.innerHTML = `<main class="sida"><header class="topp"><a href="#/" class="glasknapp" aria-label="Tillbaka">${IKON_TILLBAKA}</a></header><h1 class="stor-titel">Annonsen finns inte</h1></main>`;
     return;
   }
-  app.innerHTML = `<main class="sida">
-    <header class="topp"><a href="#/annonser" class="glasknapp" aria-label="Tillbaka">${IKON_TILLBAKA}</a>
-      ${ny === 'ny' ? '<span class="vy-chip">Publicerad</span>' : ''}</header>
+  const egen = !annons.exempel && hamtaAnnonser().some(a => a.id === id);
+  const tillbaka = egen ? '#/mina' : '#/';
+  app.innerHTML = `<main class="sida annons-sida">
+    <header class="topp over-bild"><a href="${tillbaka}" class="glasknapp" aria-label="Tillbaka">${IKON_TILLBAKA}</a>
+      ${ny === 'ny' ? '<span class="vy-chip">Publicerad</span>' : egen ? `<a class="vy-chip" href="#/andra/${id}">Ändra</a>` : ''}</header>
     ${annonsHtml(annons)}
   </main>
-  ${annons.live ? forklaringsblad(annons) : ''}`;
+  ${annons.live ? forklaringsblad(annons) + sagTillBlad() : ''}`;
   kopplaForklaring();
+  kopplaGalleri();
+  kopplaSagTill(annons);
 }
 
 /* ---------- 7. Info och testinställningar ---------- */
@@ -838,7 +973,7 @@ function infoark() {
       <header class="topp"><h2>Om Fotad live</h2><button class="glasknapp" aria-label="Stäng">${IKON_STANG}</button></header>
       <p><strong>Vad:</strong> ett designkoncept där säljaren fotar varan direkt i appen och följer en slumpad instruktion för varje bild. Annonsen märks "Fotad live", och köparen ser instruktionerna och vad märkningen betyder.</p>
       <p><strong>För vem:</strong> privatpersoner som köper och säljer begagnat.</p>
-      <p><strong>Så provar du:</strong> tryck på Sälj ett plagg, fota ett plagg eller ett par skor du har hemma och publicera. Titta sedan på annonsen under Köp. Bäst i Safari på iPhone.</p>
+      <p><strong>Så provar du:</strong> tryck på Sälj och Sälj ett plagg, fota ett plagg eller ett par skor du har hemma och publicera. Titta sedan på annonsen under Köp eller Mina annonser. Bäst i Safari på iPhone.</p>
       <p class="liten">Bilderna sparas bara på din telefon. Inga riktiga köp görs.</p>
       <fieldset>
         <legend>Testinställningar: kameravy</legend>
@@ -885,32 +1020,47 @@ function kopplaInfoark() {
 /* ---------- 8. Navigering ---------- */
 
 const VYER = {
-  '': vyStart,
+  '': vyAnnonser,
   'salj': vyStart,
+  'salj/dator': vyDator,
   'salj/kameraintro': vyKameraintro,
   'salj/kamera': vyKamera,
   'salj/granska': vyGranska,
   'salj/nekad': vyNekad,
   'salj/uppgifter': vyUppgifter,
   'salj/forhandsvisa': vyForhandsvisa,
-  'annonser': vyAnnonser
+  'annonser': vyAnnonser,
+  'mina': vyMina
 };
 
 function visa() {
   const delar = location.hash.replace(/^#\/?/, '').split('/');
-  const vag = delar[0] === 'annons' ? 'annons' : delar.slice(0, 2).join('/');
+  const vag = ['annons', 'andra'].includes(delar[0]) ? delar[0] : delar.slice(0, 2).join('/');
 
   // Kameran stängs så fort man lämnar kameraskärmen
   if (vag !== 'salj/kamera') stoppaKamera();
 
   // Säljstegen kräver ett påbörjat utkast; annars börjar man om
-  if (vag.startsWith('salj/') && !utkast) { location.hash = '#/'; return; }
+  if (vag.startsWith('salj/') && !utkast) { location.hash = '#/salj'; return; }
   document.getElementById('avbrytark')?.remove();
 
   if (vag === 'annons') vyAnnons(delar[1], delar[2]);
-  else (VYER[vag] || vyStart)();
+  else if (vag === 'andra') vyAndra(delar[1]);
+  else (VYER[vag] || vyAnnonser)();
   window.scrollTo(0, 0);
+  kompaktRubrik();
 }
+
+// Som i iOS: när den stora rubriken scrollas bort visas en liten rubrik i fältet överst
+function kompaktRubrik() {
+  const rubrik = document.querySelector('.sida > .stor-titel');
+  const topp = document.querySelector('.sida > .topp');
+  document.body.classList.remove('skrollad');
+  if (!rubrik || !topp) return;
+  topp.classList.add('klistrad');
+  topp.insertAdjacentHTML('beforeend', `<span class="kompakt" aria-hidden="true">${rubrik.textContent}</span>`);
+}
+window.addEventListener('scroll', () => document.body.classList.toggle('skrollad', window.scrollY > 44), { passive: true });
 
 window.addEventListener('hashchange', visa);
 visa();
