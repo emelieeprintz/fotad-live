@@ -5,8 +5,9 @@ Kursprojekt i ET300I, Högskolan Kristianstad.
 
 Webbappen följer projektplanen och har två flöden:
 
-- **Säljflödet:** säljaren väljer kategori, får en slumpad instruktion per bild,
-  fotograferar varan med live-tagning och publicerar en annons märkt "Fotad live" med datum.
+- **Säljflödet:** säljaren börjar direkt i kameran. Första bilden får en slumpad allmän
+  instruktion. Efter den väljer säljaren kategori, och bild 2 och 3 får slumpade instruktioner
+  för kategorin. Annonsen publiceras märkt "Fotad live" med datum.
 - **Köpflödet:** köparen ser annonsen, vilken instruktion säljaren fick för varje bild
   och vad märkningen innebär och inte innebär.
 

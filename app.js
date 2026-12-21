@@ -2,8 +2,9 @@
 /* Fotad live – webbapp för designkonceptet, enligt projektplanen (delprov 1).
 
    Två flöden:
-   - Säljflödet: säljaren väljer kategori på startsidan, får en slumpad instruktion per bild,
-     fotograferar varan med live-tagning och publicerar en annons märkt "Fotad live" med datum.
+   - Säljflödet: säljaren börjar i kameran. Första bilden får en slumpad allmän instruktion.
+     Efter den väljer säljaren kategori, och bild 2 och 3 får slumpade instruktioner för kategorin.
+     Annonsen publiceras märkt "Fotad live" med datum.
    - Köpflödet: köparen ser annonsen, vilken instruktion säljaren fick för varje bild
      och vad märkningen innebär (och inte innebär).
 
@@ -26,9 +27,13 @@
 /* ---------- 1. Instruktioner ---------- */
 
 const ANTAL_BILDER = 3;
-const ANTAL_STEG = 3; // 1 Fota  2 Om varan  3 Publicera (kategorin väljs på startsidan)
+const ANTAL_STEG = 3; // 1 Fota  2 Om varan  3 Publicera (kategorin väljs i kameran efter första bilden)
 
-// Instruktioner per kategori. Tre av fem väljs slumpvis för varje annons.
+// Första bilden: en allmän instruktion som passar alla varor, så att säljaren kan börja fota
+// direkt i stället för att först välja kategori. En av fem väljs slumpvis.
+const ALLMANNA = ['Visa hela varan', 'Håll varan i handen', 'Visa varan uppifrån', 'Fotografera varan från sidan', 'Visa varan på ett bord'];
+
+// Bild 2 och 3: instruktioner per kategori. Två av fem väljs slumpvis när kategorin är vald.
 const KATEGORIER = {
   skor: { namn: 'Skor', instruktioner: ['Fotografera sulan', 'Visa hälen från sidan', 'Fotografera storleksetiketten', 'Visa skosnörena uppifrån', 'Fotografera insidan av skon'] },
   klader: { namn: 'Kläder', instruktioner: ['Visa tvättlappen', 'Fotografera plagget med baksidan uppåt', 'Vik upp ena ärmen och fotografera', 'Fotografera en knapp eller dragkedja nära', 'Visa plaggets insida'] },
@@ -205,41 +210,66 @@ function stoppaKamera() {
 
 /* ---------- 5. Säljflödet ---------- */
 
-// Startsida (Sälj): säljflödet börjar direkt med kategorin, som avgör instruktionerna.
-// Varje kort visar ett exempel på en instruktion, så att det syns varför valet spelar roll.
+// Startsida (Sälj): en enda huvudhandling, att börja fota. Kategorin väljs först efter
+// första bilden, så att flödet följer hur man brukar sälja (bilderna först).
 function vyStart() {
   const antal = hamtaAnnonser().length;
-  const kort = Object.entries(KATEGORIER).map(([nyckel, k]) => `
-    <button class="katkort" type="button" data-kategori="${nyckel}" style="--kat: ${KAT_FARG[nyckel]}">
-      <span class="katkort-ikon">${KAT_IKON[nyckel]}</span>
-      <span class="katkort-text"><strong>${k.namn}</strong><small>Till exempel: ${k.instruktioner[0].toLowerCase()}</small></span>
-      ${IKON_CHEVRON}
-    </button>`).join('');
   app.innerHTML = `<main class="sida med-flikar">
     <header class="topp">
       ${antal ? `<a class="vy-chip" href="#/annonser">Mina annonser <span class="rakna">${antal}</span></a>` : '<span></span>'}
       <button class="glasknapp" id="info" type="button" aria-label="Om Fotad live">${IKON_INFO}</button></header>
     ${installningar().testlage ? '<p class="testlage-flagga">Testläge på: kameran kan hoppas över. Stäng av under (i) före användartester.</p>' : ''}
-    <h1 class="stor-titel">Vad säljer du?</h1>
+    <h1 class="stor-titel">Sälj något</h1>
     <p class="lofte">Fota i appen, så ser köparen att bilderna är tagna nu</p>
-    <div class="katkort-lista">${kort}</div>
-    <p class="start-fot">Annonsen märks ${markning(Date.now())}</p>
+    <ol class="grupp start-steg">
+      <li class="listrad"><span class="steg-nr">1</span><span class="listrad-text"><strong>Fota tre bilder</strong><small>Appen säger vad varje bild ska visa</small></span></li>
+      <li class="listrad"><span class="steg-nr">2</span><span class="listrad-text"><strong>Skriv titel och pris</strong></span></li>
+      <li class="listrad"><span class="steg-nr">3</span><span class="listrad-text"><strong>Publicera</strong><small class="med-markning">Annonsen märks ${markning(Date.now())}</small></span></li>
+    </ol>
+    <div class="handling"><button class="knapp" id="borja" type="button">${IKON_KAMERA}Börja fota</button></div>
   </main>
   ${flikrad('salj')}
   ${infoark()}`;
+  $('#borja').addEventListener('click', () => {
+    nyttUtkast();
+    utkast.instruktioner = [blanda(ALLMANNA)[0]]; // bild 2 och 3 får instruktioner när kategorin är vald
+    location.hash = '#/salj/kamera';
+  });
+  kopplaInfoark();
+}
+
+// Efter första bilden: vad är det? Kategorin avgör instruktionerna för bild 2 och 3.
+function vyKategori() {
+  const kort = Object.entries(KATEGORIER).map(([nyckel, k]) => `
+    <button class="katval" type="button" data-kategori="${nyckel}" style="--kat: ${KAT_FARG[nyckel]}">
+      <span class="katkort-ikon">${KAT_IKON[nyckel]}</span><strong>${k.namn}</strong></button>`).join('');
+  app.innerHTML = `<main class="kamera">
+    <header class="topp">
+      <a href="#/" class="glasknapp mork" aria-label="Avbryt">${IKON_STANG}</a>
+      <div class="stapel mork" aria-hidden="true" style="flex: 1; margin: 0 8px">${Array.from({ length: ANTAL_STEG }, (_, i) => `<div class="${i < 1 ? 'klar' : ''}"></div>`).join('')}</div>
+      <span style="width: 44px"></span>
+    </header>
+    <div class="sokare"><img src="${utkast.bilder[0].data}" alt="Din första bild">
+      <div class="katark" role="dialog" aria-labelledby="katrubrik">
+        <h2 id="katrubrik">Vad är det?</h2>
+        <p>Då får du rätt instruktioner för nästa två bilder</p>
+        <div class="katval-rad">${kort}</div>
+        <button class="lanklik" id="tamom" type="button">Ta om bilden</button>
+      </div>
+    </div>
+  </main>`;
   document.querySelectorAll('[data-kategori]').forEach(knapp => knapp.addEventListener('click', () => {
     const vald = knapp.dataset.kategori;
-    nyttUtkast();
-    // Kategorin ger tre slumpade instruktioner av fem
     utkast.kategori = vald;
-    utkast.instruktioner = blanda(KATEGORIER[vald].instruktioner).slice(0, ANTAL_BILDER);
-    location.hash = '#/salj/kamera';
+    utkast.instruktioner = [utkast.instruktioner[0], ...blanda(KATEGORIER[vald].instruktioner).slice(0, ANTAL_BILDER - 1)];
+    visa(); // tillbaka till kameran med bild 2
   }));
-  kopplaInfoark();
+  $('#tamom').addEventListener('click', () => { utkast.bilder[0] = null; visa(); });
 }
 
 // Steg 1: kameran. En slumpad instruktion per bild. Bilden flyger ned till sin plats.
 async function vyKamera() {
+  if (utkast.bilder[0] && !utkast.kategori && utkast.live) { vyKategori(); return; }
   const forstaSaknade = Array.from({ length: ANTAL_BILDER }, (_, i) => i).find(i => !utkast.bilder[i]);
   const nr = utkast.omtag ?? forstaSaknade; // vilken bild som ska tas (0, 1 eller 2)
   if (nr == null) { location.hash = '#/salj/uppgifter'; return; }
@@ -379,7 +409,7 @@ function vyNekad() {
 // Steg 2: bilderna och uppgifterna om varan
 function vyUppgifter() {
   if (!antalTagna()) { location.hash = '#/salj/kamera'; return; }
-  if (utkast.live && antalTagna() < ANTAL_BILDER) { location.hash = '#/salj/kamera'; return; }
+  if (utkast.live && (antalTagna() < ANTAL_BILDER || !utkast.kategori)) { location.hash = '#/salj/kamera'; return; }
   const skick = ['Nyskick', 'Mycket bra', 'Bra', 'Använd'];
   const bilder = utkast.bilder.map((b, i) => utkast.live
     ? `<button class="bildval" type="button" data-omtag="${i}" aria-label="Ta om bilden: ${skydda(b.instruktion)}">
@@ -479,7 +509,7 @@ function annonsHtml(annons) {
     <div class="annons-info">
       <h1>${skydda(annons.titel)}</h1>
       <p class="pris">${skydda(annons.pris)} kr</p>
-      <p class="liten">${skydda(annons.skick)} · ${skydda(KATEGORIER[annons.kategori]?.namn || '')}</p>
+      <p class="liten">${[annons.skick, KATEGORIER[annons.kategori]?.namn].filter(Boolean).map(skydda).join(' · ')}</p>
     </div>
     ${forklaring}`;
 }
@@ -549,7 +579,7 @@ function infoark() {
       <header class="topp"><h2>Om Fotad live</h2><button class="glasknapp" aria-label="Stäng">${IKON_STANG}</button></header>
       <p><strong>Vad:</strong> ett designkoncept där säljaren fotar varan direkt i appen och följer en slumpad instruktion för varje bild. Annonsen märks "Fotad live", och köparen ser instruktionerna och vad märkningen betyder.</p>
       <p><strong>För vem:</strong> privatpersoner som köper och säljer begagnat.</p>
-      <p><strong>Så provar du:</strong> välj en kategori, fota något du har hemma och publicera. Titta sedan på annonsen under Köp. Bäst i Safari på iPhone.</p>
+      <p><strong>Så provar du:</strong> tryck på Börja fota, fota något du har hemma och publicera. Titta sedan på annonsen under Köp. Bäst i Safari på iPhone.</p>
       <p class="liten">Bilderna sparas bara på din telefon. Inga riktiga köp görs.</p>
       <fieldset>
         <legend>Testinställningar: kameravy</legend>
@@ -613,7 +643,7 @@ function visa() {
   if (vag !== 'salj/kamera') stoppaKamera();
 
   // Säljstegen kräver ett påbörjat utkast; annars börjar man om
-  if (vag.startsWith('salj/') && !utkast?.kategori) { location.hash = '#/'; return; }
+  if (vag.startsWith('salj/') && !utkast) { location.hash = '#/'; return; }
 
   if (vag === 'annons') vyAnnons(delar[1], delar[2]);
   else (VYER[vag] || vyStart)();

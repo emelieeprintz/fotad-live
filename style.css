@@ -231,3 +231,20 @@ button { font: inherit; }
 /* Testläge */
 .testknapp { justify-self: end; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
 .testlage-flagga { margin: -4px 4px 0; padding: 8px 12px; border-radius: 12px; background: #FFF4D6; color: #6B4E00; font-size: 13px; }
+
+/* v11: startsidan börjar med kameran, kategorin väljs efter första bilden */
+.start-steg { list-style: none; margin: 4px 0 0; padding: 0; }
+.start-steg .listrad { cursor: default; }
+.steg-nr { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--bakgrund); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; }
+.med-markning { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.med-markning .markning { margin-top: 0; }
+.katark { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 20px 16px 10px; border-radius: 26px; background: rgba(28,28,30,.82); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); color: #fff; text-align: center; }
+.katark h2 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+.katark p { margin: 6px 0 16px; font-size: 15px; color: rgba(255,255,255,.7); }
+.katval-rad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.katval { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border: 0; border-radius: 20px; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; cursor: pointer; transition: transform .12s; }
+.katval:active { transform: scale(.96); }
+.katval .katkort-ikon { width: 52px; height: 52px; border-radius: 16px; }
+.lanklik { margin-top: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: rgba(255,255,255,.8); font-size: 15px; cursor: pointer; }
+.listrad:has(.steg-nr) + .listrad::before { left: 60px; }
+.handling .knapp svg { width: 20px; height: 20px; }
