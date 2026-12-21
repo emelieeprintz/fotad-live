@@ -73,7 +73,7 @@ function sparaInstallningar(i) { localStorage.setItem(NYCKEL_INSTALLNINGAR, JSON
 // Utkastet är annonsen som säljaren håller på att skapa. Det finns bara i minnet.
 let utkast = null;
 function nyttUtkast() {
-  utkast = { kategori: null, instruktioner: [], bilder: [], live: true, titel: '', pris: '', skick: '', omtag: null, visadInstruktion: {} };
+  utkast = { kategori: null, instruktioner: [], bilder: [], live: true, titel: '', pris: '', skick: '', omtag: null, visadInstruktion: {}, timer: false };
 }
 const antalTagna = () => utkast.bilder.filter(Boolean).length;
 
@@ -102,6 +102,7 @@ const svg = (inne, storlek = 22, extra = '') => `<svg width="${storlek}" height=
 const IKON_KAMERA = svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 16);
 const IKON_KAMERA_STOR = svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 26);
 const IKON_KAMERA_AV = svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M3 3l18 18"/>', 48, 'stroke-width="1.6"');
+const IKON_TIMER = svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>', 22);
 const IKON_TILLBAKA = svg('<path d="M15 5l-7 7 7 7"/>');
 const IKON_STANG = svg('<path d="M6 6l12 12M18 6L6 18"/>');
 const IKON_INFO = svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>');
@@ -323,12 +324,15 @@ async function vyKamera() {
     <header class="topp">
       <a href="${tillbaka}" class="glasknapp mork" aria-label="Stäng kameran">${IKON_STANG}</a>
       <div class="stapel mork" aria-hidden="true" style="flex: 1; margin: 0 8px">${Array.from({ length: ANTAL_STEG }, (_, i) => `<div class="${i < 1 ? 'klar' : ''}"></div>`).join('')}</div>
-      <span style="width: 44px"></span>
+      <button class="glasknapp mork timer ${utkast.timer ? 'pa' : ''}" id="timer" type="button" aria-pressed="${utkast.timer}" aria-label="Självutlösare, 3 sekunder">${IKON_TIMER}<span>3</span></button>
     </header>
-    <div class="sokare" id="sokare">
+    <div class="sokare" id="sokare" role="button" aria-label="Ta bild: ${skydda(instr)}" tabindex="-1">
       <div class="vantar" id="vantar">${IKON_KAMERA_STOR}<span>Tillåt kameran för att fota live</span></div>
       <video id="video" autoplay playsinline muted></video>
       ${instruktionsruta}
+      <div class="mork-varning" id="morkt" hidden>Det är mörkt. Tänd en lampa eller gå närmare ett fönster.</div>
+      ${nr === 0 && !utkast.omtag ? '<div class="tryck-tips" id="tips">Tryck var som helst i bilden för att fota</div>' : ''}
+      <div class="nedrakning" id="nedrakning" hidden></div>
     </div>
     <div class="kamerarad">
       <div class="tummar">${tummar}</div>
@@ -337,6 +341,13 @@ async function vyKamera() {
     </div>
     <div class="fel" id="fel" hidden></div>
   </main>`;
+
+  // Självutlösare: tre sekunder innan bilden tas, så att båda händerna är fria
+  $('#timer').addEventListener('click', () => {
+    utkast.timer = !utkast.timer;
+    $('#timer').classList.toggle('pa', utkast.timer);
+    $('#timer').setAttribute('aria-pressed', utkast.timer);
+  });
 
   // Testläge: hoppa över kameran. Kopplas innan kameran startar, så att knappen fungerar även utan kamera.
   $('#testbild')?.addEventListener('click', () => {
@@ -365,8 +376,42 @@ async function vyKamera() {
   const redo = () => { video.play().catch(() => {}); $('#vantar').hidden = true; $('#avtryckare').disabled = false; };
   if (video.readyState >= 1) redo(); else video.addEventListener('loadedmetadata', redo, { once: true });
 
-  $('#avtryckare').addEventListener('click', () => {
-    if (!video.videoWidth) return; // videon har ingen bild ännu
+  // Mörkervarning: appen räknar ut hur ljus bilden är (medelvärdet av pixlarna, ingen AI)
+  const matare = document.createElement('canvas');
+  matare.width = 32; matare.height = 24;
+  const mc = matare.getContext('2d', { willReadFrequently: true });
+  const kollaLjus = setInterval(() => {
+    if (!document.body.contains(video)) { clearInterval(kollaLjus); return; }
+    if (!video.videoWidth) return;
+    mc.drawImage(video, 0, 0, 32, 24);
+    const px = mc.getImageData(0, 0, 32, 24).data;
+    let summa = 0;
+    for (let i = 0; i < px.length; i += 4) summa += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+    $('#morkt').hidden = summa / (px.length / 4) > 55;
+  }, 700);
+
+  let upptagen = false;
+  const taBild = () => {
+    if (!video.videoWidth || upptagen) return; // videon har ingen bild ännu, eller en bild tas redan
+    upptagen = true;
+    $('#tips')?.remove();
+    if (!utkast.timer) { knapp(); return; }
+    // Självutlösare: räkna ned 3, 2, 1
+    const ruta = $('#nedrakning');
+    let kvar = 3;
+    ruta.hidden = false; ruta.textContent = kvar;
+    const tick = setInterval(() => {
+      kvar -= 1;
+      if (!document.body.contains(ruta)) { clearInterval(tick); return; }
+      if (kvar > 0) { ruta.textContent = kvar; return; }
+      clearInterval(tick); ruta.hidden = true; knapp();
+    }, 1000);
+  };
+  // Hela sökaren fungerar som avtryckare: ett stort mål när ena handen håller i varan
+  $('#avtryckare').addEventListener('click', taBild);
+  $('#sokare').addEventListener('click', taBild);
+
+  function knapp() {
     const data = tillJpeg(video, video.videoWidth, video.videoHeight);
     utkast.bilder[nr] = { data, tid: Date.now(), instruktion: instr };
     $('#avtryckare').disabled = true;
@@ -392,7 +437,7 @@ async function vyKamera() {
       { transform: 'translate(0,0) scale(1)', borderRadius: '28px' },
       { transform: `translate(${dx}px, ${dy}px) scale(${till.width / fran.width}, ${till.height / fran.height})`, borderRadius: '60px' }
     ], { duration: 420, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(() => { flyg.remove(); gaVidare(); });
-  });
+  }
 }
 
 // Reservväg: kameran nekad eller fungerar inte. Uppladdade bilder får ingen märkning.
@@ -513,8 +558,8 @@ function annonsHtml(annons) {
       <div class="bildram">
         <img src="${b.data}" alt="Bild ${i + 1} av ${antal}${instr ? ': ' + skydda(instr) : ''}">
         ${annons.live && i === 0 ? markning(annons.tid, { paBild: true, knapp: true }) : ''}
+        ${instr ? `<figcaption class="pa-bild"><span>Instruktion till säljaren</span><strong>${skydda(instr)}</strong></figcaption>` : ''}
       </div>
-      ${instr ? `<figcaption>Instruktion: <strong>${skydda(instr)}</strong></figcaption>` : ''}
     </figure>`;
   }).join('');
   // Variant B: förklaringen syns direkt. Variant A: tryck på märkningen för att se den.
@@ -539,7 +584,7 @@ function forklaringsblad(annons) {
       <div class="grabber" aria-hidden="true"></div>
       <header class="topp"><h2>Vad betyder Fotad live?</h2><button class="glasknapp" data-stang aria-label="Stäng">${IKON_STANG}</button></header>
       <div class="grupp forklaring-b">${forklaringsrader(annons.tid)}</div>
-      <p class="liten">Märkningen visar hur bilderna togs, inte vad de visar. Jämför varje bild med instruktionen under den.</p>
+      <p class="liten">Märkningen visar hur bilderna togs, inte vad de visar. Jämför varje bild med instruktionen som står på den.</p>
     </div>
   </dialog>`;
 }
@@ -551,13 +596,33 @@ function kopplaForklaring() {
   blad.querySelector('[data-stang]').addEventListener('click', () => blad.close());
 }
 
+// Exempelannonser utan märkning, så att köparen kan jämföra med och utan Fotad live.
+// De sparas inte och kan inte raderas; bilderna är grå platshållare.
+let exempelCache = null;
+function exempelAnnonser() {
+  if (exempelCache) return exempelCache;
+  const bild = () => {
+    const c = document.createElement('canvas');
+    c.width = 480; c.height = 600;
+    const g = c.getContext('2d');
+    g.fillStyle = '#CFCFCA'; g.fillRect(0, 0, 480, 600);
+    return c.toDataURL('image/jpeg', 0.8);
+  };
+  exempelCache = [
+    { id: 'exempel-1', exempel: true, live: false, tid: Date.now(), titel: 'Jeansjacka, storlek M', pris: '300', skick: 'Bra', kategori: 'ytterklader', bilder: [{ data: bild(), instruktion: null }, { data: bild(), instruktion: null }] },
+    { id: 'exempel-2', exempel: true, live: false, tid: Date.now(), titel: 'Vinterkängor, storlek 39', pris: '450', skick: 'Mycket bra', kategori: 'skor', bilder: [{ data: bild(), instruktion: null }] }
+  ];
+  return exempelCache;
+}
+const allaAnnonser = () => [...hamtaAnnonser(), ...exempelAnnonser()];
+
 // Köp: lista med annonser
 function vyAnnonser() {
-  const annonser = hamtaAnnonser();
+  const annonser = allaAnnonser();
   const rader = annonser.map(a => `
     <a class="listrad annonsrad" href="#/annons/${a.id}">
       <img src="${a.bilder[0]?.data || ''}" alt="">
-      <span class="listrad-text"><strong>${skydda(a.titel)}</strong><small>${skydda(a.pris)} kr · ${skydda(a.skick)}</small>
+      <span class="listrad-text"><strong>${skydda(a.titel)}</strong><small>${skydda(a.pris)} kr · ${skydda(a.skick)}${a.exempel ? ' · Exempel' : ''}</small>
         ${a.live ? markning(a.tid) : '<span class="omarkt">Ingen märkning</span>'}</span>
       ${IKON_CHEVRON}
     </a>`).join('');
@@ -571,7 +636,7 @@ function vyAnnonser() {
 
 // Köp: en annons
 function vyAnnons(id, ny) {
-  const annons = hamtaAnnonser().find(a => a.id === id);
+  const annons = allaAnnonser().find(a => a.id === id);
   if (!annons) {
     app.innerHTML = `<main class="sida"><header class="topp"><a href="#/annonser" class="glasknapp" aria-label="Tillbaka">${IKON_TILLBAKA}</a></header><h1 class="stor-titel">Annonsen finns inte</h1></main>`;
     return;
