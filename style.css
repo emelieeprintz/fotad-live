@@ -238,13 +238,17 @@ button { font: inherit; }
 .steg-nr { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--bakgrund); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; }
 .med-markning { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .med-markning .markning { margin-top: 0; }
-.katark { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 20px 16px 10px; border-radius: 26px; background: rgba(28,28,30,.82); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); color: #fff; text-align: center; }
-.katark h2 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
-.katark p { margin: 6px 0 16px; font-size: 15px; color: rgba(255,255,255,.7); }
-.katval-rad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.katval { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border: 0; border-radius: 20px; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; cursor: pointer; transition: transform .12s; }
+.katark { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 18px 12px 8px; border-radius: 26px; background: rgba(28,28,30,.82); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); color: #fff; text-align: center; }
+.katark h2 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+.katark p { margin: 4px 0 14px; font-size: 15px; color: rgba(255,255,255,.7); }
+.katval-rad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.katval { display: flex; align-items: center; gap: 8px; padding: 8px; text-align: left; min-height: 64px; border: 0; border-radius: 20px; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; cursor: pointer; transition: transform .12s; }
 .katval:active { transform: scale(.96); }
-.katval .katkort-ikon { width: 52px; height: 52px; border-radius: 16px; }
+.katval .katkort-ikon { width: 34px; height: 34px; border-radius: 10px; }
+.katval .katkort-ikon svg { width: 18px; height: 18px; }
+.katval-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.katval-text strong { font-size: 15px; }
+.katval-text small { font-size: 12px; line-height: 1.25; color: rgba(255,255,255,.65); }
 .lanklik { margin-top: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: rgba(255,255,255,.8); font-size: 15px; cursor: pointer; }
 .listrad:has(.steg-nr) + .listrad::before { left: 60px; }
 .handling .knapp svg { width: 20px; height: 20px; }

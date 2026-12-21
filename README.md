@@ -3,7 +3,7 @@
 Designkoncept för äkta annonsbilder vid köp och försäljning mellan privatpersoner.
 Kursprojekt i ET300I, Högskolan Kristianstad.
 
-Webbappen följer projektplanen och har två flöden:
+Webbappen följer projektplanen och har två flöden. Den är avgränsad till kläder och skor, i sex kategorier: överdelar, underdelar, klänningar, ytterkläder, skor och accessoarer.
 
 - **Säljflödet:** säljaren börjar direkt i kameran. Första bilden får en slumpad allmän
   instruktion. Efter den väljer säljaren kategori, och bild 2 och 3 får slumpade instruktioner

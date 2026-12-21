@@ -29,15 +29,21 @@
 const ANTAL_BILDER = 3;
 const ANTAL_STEG = 3; // 1 Fota  2 Om varan  3 Publicera (kategorin väljs i kameran efter första bilden)
 
-// Första bilden: en allmän instruktion som passar alla varor, så att säljaren kan börja fota
-// direkt i stället för att först välja kategori. En av fem väljs slumpvis.
-const ALLMANNA = ['Visa hela varan', 'Håll varan i handen', 'Visa varan uppifrån', 'Fotografera varan från sidan', 'Visa varan på ett bord'];
+// Avgränsning: kläder och skor. Sex kategorier täcker alla plagg, så det finns inget val för
+// "annat" (allmänna instruktioner vore lättare att fuska med). Instruktionerna skrevs som förslag
+// med AI-stöd och valdes ut mot fem kriterier; appen visar bara den färdiga listan.
 
-// Bild 2 och 3: instruktioner per kategori. Två av fem väljs slumpvis när kategorin är vald.
+// Första bilden tas innan kategorin är vald: en allmän instruktion som passar alla varor. En av fem slumpas.
+const ALLMANNA = ['Visa hela varan', 'Håll varan i handen', 'Fotografera varan uppifrån', 'Visa varan från sidan', 'Fotografera varan på en plan yta'];
+
+// Bild 2 och 3: två av fem instruktioner för kategorin slumpas när kategorin är vald.
 const KATEGORIER = {
-  skor: { namn: 'Skor', instruktioner: ['Fotografera sulan', 'Visa hälen från sidan', 'Fotografera storleksetiketten', 'Visa skosnörena uppifrån', 'Fotografera insidan av skon'] },
-  klader: { namn: 'Kläder', instruktioner: ['Visa tvättlappen', 'Fotografera plagget med baksidan uppåt', 'Vik upp ena ärmen och fotografera', 'Fotografera en knapp eller dragkedja nära', 'Visa plaggets insida'] },
-  elektronik: { namn: 'Elektronik', instruktioner: ['Visa enheten påslagen', 'Fotografera laddporten', 'Visa baksidan', 'Fotografera enheten bredvid din hand', 'Visa knapparna på sidan'] }
+  overdelar: { namn: 'Överdelar', exempel: 'Tröjor, skjortor', instruktioner: ['Visa tvättlappen', 'Fotografera storlekslappen', 'Vänd plagget ut och in och visa en söm', 'Visa halsringningen uppifrån', 'Fotografera nederkanten nära'] },
+  underdelar: { namn: 'Underdelar', exempel: 'Byxor, kjolar', instruktioner: ['Visa tvättlappen', 'Fotografera linningen inifrån', 'Visa fållen nära', 'Vänd plagget ut och in och visa en söm', 'Fotografera plagget med baksidan uppåt'] },
+  klanningar: { namn: 'Klänningar', exempel: 'Klänningar, jumpsuits', instruktioner: ['Visa tvättlappen', 'Fotografera halsringningen uppifrån', 'Visa fållen nära', 'Visa axelbandet eller ärmen nära', 'Visa insidan vid midjan'] },
+  ytterklader: { namn: 'Ytterkläder', exempel: 'Jackor, kappor', instruktioner: ['Visa tvättlappen', 'Visa en ficka öppen', 'Visa kragen eller luvan uppifrån', 'Visa plagget med baksidan uppåt', 'Fotografera en söm på insidan'] },
+  skor: { namn: 'Skor', exempel: 'Sneakers, kängor', instruktioner: ['Fotografera sulan', 'Visa hälen från sidan', 'Fotografera storleken inuti skon', 'Visa tån framifrån', 'Fotografera sömmen mellan ovandel och sula'] },
+  accessoarer: { namn: 'Accessoarer', exempel: 'Väskor, mössor', instruktioner: ['Visa insidan', 'Fotografera etiketten eller märket nära', 'Visa baksidan', 'Visa en kant eller söm nära', 'Visa materialet nära'] }
 };
 
 // En tidig testversion sparade instruktionen som ett objekt. Gör om till text.
@@ -106,12 +112,16 @@ const IKON_CHEVRON = svg('<path d="m9 6 6 6-6 6"/>', 16, 'stroke-width="2.2" cla
 const IKON_JA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Intygar"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const IKON_NEJ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(60,60,67,.6)" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="Intygar inte"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
+const kat = inne => svg(inne, 20, 'stroke-width="2"');
 const KAT_IKON = {
-  skor: svg('<path d="M3 9.5 7 8.5l1.5-2.5H12l1.5 4 4.5 1c2 .5 3 1.5 3 3v2H3z"/><path d="M3 16v2h18v-2"/>', 20, 'stroke-width="2"'),
-  klader: svg('<path d="M8.5 4 3 7l2 4 3-1.5V20h8V9.5l3 1.5 2-4-5.5-3c-.5 1.5-1.8 2.5-3.5 2.5S9 5.5 8.5 4z"/>', 20, 'stroke-width="2"'),
-  elektronik: svg('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>', 20, 'stroke-width="2"')
+  overdelar: kat('<path d="M8.5 4 3 7l2 4 3-1.5V20h8V9.5l3 1.5 2-4-5.5-3c-.5 1.5-1.8 2.5-3.5 2.5S9 5.5 8.5 4z"/>'),
+  underdelar: kat('<path d="M6 3h12l1 18h-5l-2-11-2 11H5z"/><path d="M6 6h12"/>'),
+  klanningar: kat('<path d="M9 3h6l-1 5 5 13H5l5-13z"/><path d="M10 8h4"/>'),
+  ytterklader: kat('<path d="M8 4 3 7v13h5V10M16 4l5 3v13h-5V10"/><path d="M8 4h8l-4 5zM12 9v11M8 20h8"/>'),
+  skor: kat('<path d="M3 9.5 7 8.5l1.5-2.5H12l1.5 4 4.5 1c2 .5 3 1.5 3 3v2H3z"/><path d="M3 16v2h18v-2"/>'),
+  accessoarer: kat('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>')
 };
-const KAT_FARG = { skor: '#FF9500', klader: '#AF52DE', elektronik: '#34C759' };
+const KAT_FARG = { overdelar: '#AF52DE', underdelar: '#007AFF', klanningar: '#FF2D55', ytterklader: '#30B0C7', skor: '#FF9500', accessoarer: '#34C759' };
 
 // Sidhuvud i säljflödet: tillbaka-knapp och stegstapel
 function sidhuvud(tillbaka, steg, hoger = '') {
@@ -219,7 +229,7 @@ function vyStart() {
       ${antal ? `<a class="vy-chip" href="#/annonser">Mina annonser <span class="rakna">${antal}</span></a>` : '<span></span>'}
       <button class="glasknapp" id="info" type="button" aria-label="Om Fotad live">${IKON_INFO}</button></header>
     ${installningar().testlage ? '<p class="testlage-flagga">Testläge på: kameran kan hoppas över. Stäng av under (i) före användartester.</p>' : ''}
-    <h1 class="stor-titel">Sälj något</h1>
+    <h1 class="stor-titel">Sälj kläder och skor</h1>
     <p class="lofte">Fota i appen, så ser köparen att bilderna är tagna nu</p>
     <ol class="grupp start-steg">
       <li class="listrad"><span class="steg-nr">1</span><span class="listrad-text"><strong>Fota tre bilder</strong><small>Appen säger vad varje bild ska visa</small></span></li>
@@ -242,7 +252,7 @@ function vyStart() {
 function vyKategori() {
   const kort = Object.entries(KATEGORIER).map(([nyckel, k]) => `
     <button class="katval" type="button" data-kategori="${nyckel}" style="--kat: ${KAT_FARG[nyckel]}">
-      <span class="katkort-ikon">${KAT_IKON[nyckel]}</span><strong>${k.namn}</strong></button>`).join('');
+      <span class="katkort-ikon">${KAT_IKON[nyckel]}</span><span class="katval-text"><strong>${k.namn}</strong><small>${k.exempel}</small></span></button>`).join('');
   app.innerHTML = `<main class="kamera">
     <header class="topp">
       <a href="#/" class="glasknapp mork" aria-label="Avbryt">${IKON_STANG}</a>
@@ -252,7 +262,7 @@ function vyKategori() {
     <div class="sokare"><img src="${utkast.bilder[0].data}" alt="Din första bild">
       <div class="katark" role="dialog" aria-labelledby="katrubrik">
         <h2 id="katrubrik">Vad är det?</h2>
-        <p>Då får du rätt instruktioner för nästa två bilder</p>
+        <p>Välj det som passar bäst, så får du rätt instruktioner</p>
         <div class="katval-rad">${kort}</div>
         <button class="lanklik" id="tamom" type="button">Ta om bilden</button>
       </div>
@@ -579,7 +589,7 @@ function infoark() {
       <header class="topp"><h2>Om Fotad live</h2><button class="glasknapp" aria-label="Stäng">${IKON_STANG}</button></header>
       <p><strong>Vad:</strong> ett designkoncept där säljaren fotar varan direkt i appen och följer en slumpad instruktion för varje bild. Annonsen märks "Fotad live", och köparen ser instruktionerna och vad märkningen betyder.</p>
       <p><strong>För vem:</strong> privatpersoner som köper och säljer begagnat.</p>
-      <p><strong>Så provar du:</strong> tryck på Börja fota, fota något du har hemma och publicera. Titta sedan på annonsen under Köp. Bäst i Safari på iPhone.</p>
+      <p><strong>Så provar du:</strong> tryck på Börja fota, fota ett plagg eller ett par skor du har hemma och publicera. Titta sedan på annonsen under Köp. Bäst i Safari på iPhone.</p>
       <p class="liten">Bilderna sparas bara på din telefon. Inga riktiga köp görs.</p>
       <fieldset>
         <legend>Testinställningar: kameravy</legend>
