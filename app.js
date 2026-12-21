@@ -49,8 +49,9 @@ function lasJson(nyckel, standard) {
 function hamtaAnnonser() { return lasJson(NYCKEL_ANNONSER, []); }
 function sparaAnnonser(lista) { localStorage.setItem(NYCKEL_ANNONSER, JSON.stringify(lista)); }
 
-// Testinställningar: variant av kameravyn (A/B) och av märkningens förklaring (A/B)
-function installningar() { return Object.assign({ kamera: 'A', markning: 'B' }, lasJson(NYCKEL_INSTALLNINGAR, {})); }
+// Testinställningar: variant av kameravyn (A/B), av märkningens förklaring (A/B)
+// och testläge (hoppa över kameran med testbilder). Testläget är av som standard.
+function installningar() { return Object.assign({ kamera: 'A', markning: 'B', testlage: false }, lasJson(NYCKEL_INSTALLNINGAR, {})); }
 function sparaInstallningar(i) { localStorage.setItem(NYCKEL_INSTALLNINGAR, JSON.stringify(i)); }
 
 // Utkastet är annonsen som säljaren håller på att skapa. Det finns bara i minnet.
@@ -158,6 +159,20 @@ function lasFil(fil) {
   });
 }
 
+// Testläge: en grå testbild med instruktionen, så att flödet kan provas utan att fota
+function testbild(instruktion, nr) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 960; canvas.height = 1280;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#D6D6D2'; c.fillRect(0, 0, 960, 1280);
+  c.fillStyle = '#6b6b66'; c.textAlign = 'center';
+  c.font = '600 56px -apple-system, system-ui, sans-serif';
+  c.fillText(`Testbild ${nr + 1}`, 480, 600);
+  c.font = '40px -apple-system, system-ui, sans-serif';
+  c.fillText(instruktion, 480, 680);
+  return canvas.toDataURL('image/jpeg', 0.8);
+}
+
 const minskadRorelse = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 4. Kameran ---------- */
@@ -201,6 +216,7 @@ function vyStart() {
     <header class="topp">
       ${antal ? `<a class="vy-chip" href="#/annonser">Mina annonser <span class="rakna">${antal}</span></a>` : '<span></span>'}
       <button class="glasknapp" id="info" type="button" aria-label="Om Fotad live">${IKON_INFO}</button></header>
+    ${installningar().testlage ? '<p class="testlage-flagga">Testläge på: kameran kan hoppas över. Stäng av under (i) före användartester.</p>' : ''}
     <h1 class="stor-titel">Vad säljer du?</h1>
     <p class="lofte">Fota i appen, så ser köparen att bilderna är tagna nu</p>
     <div class="katkort-lista">${kort}</div>
@@ -266,17 +282,27 @@ async function vyKamera() {
     <div class="kamerarad">
       <div class="tummar">${tummar}</div>
       <button class="avtryckare" id="avtryckare" aria-label="Ta bild: ${skydda(instr)}" type="button" disabled><span></span></button>
-      <span></span>
+      ${installningar().testlage ? '<button class="testknapp" id="testbild" type="button">Testbild</button>' : '<span></span>'}
     </div>
     <div class="fel" id="fel" hidden></div>
   </main>`;
+
+  // Testläge: hoppa över kameran. Kopplas innan kameran startar, så att knappen fungerar även utan kamera.
+  $('#testbild')?.addEventListener('click', () => {
+    utkast.bilder[nr] = { data: testbild(instr, nr), tid: Date.now(), instruktion: instr };
+    const varOmtag = utkast.omtag != null;
+    utkast.omtag = null;
+    if (varOmtag || antalTagna() >= ANTAL_BILDER) location.hash = '#/salj/uppgifter';
+    else visa();
+  });
 
   const video = $('#video');
   try {
     await startaKamera();
   } catch (fel) {
     if (!document.body.contains(video)) return; // användaren har redan lämnat skärmen
-    if (fel.name === 'NotAllowedError') { location.hash = '#/salj/nekad'; return; }
+    // I testläget stannar man kvar, så att testknappen går att använda även utan kamera
+    if (fel.name === 'NotAllowedError' && !installningar().testlage) { location.hash = '#/salj/nekad'; return; }
     $('#vantar').hidden = true;
     $('#fel').textContent = fel.name === 'OsakerSida' ? fel.message : `Kameran kunde inte startas (${fel.name}).`;
     $('#fel').hidden = false;
@@ -526,6 +552,10 @@ function infoark() {
         <label><input type="radio" name="markning" value="A" ${valt('markning', 'A')}> A – tryck på märkningen för förklaring</label>
         <label><input type="radio" name="markning" value="B" ${valt('markning', 'B')}> B – förklaringen syns i annonsen</label>
       </fieldset>
+      <fieldset>
+        <legend>Testläge</legend>
+        <label><input type="checkbox" id="testlage" ${inst.testlage ? 'checked' : ''}> Hoppa över kameran med testbilder (stäng av före användartester)</label>
+      </fieldset>
       <button class="knapp2" id="radera" type="button">Radera all testdata</button>
     </form>
   </dialog>`;
@@ -538,6 +568,12 @@ function kopplaInfoark() {
     ny[val.name] = val.value;
     sparaInstallningar(ny);
   }));
+  $('#testlage')?.addEventListener('change', e => {
+    const ny = installningar();
+    ny.testlage = e.target.checked;
+    sparaInstallningar(ny);
+    $('#om').addEventListener('close', () => visa(), { once: true }); // visa testlägesflaggan när arket stängs
+  });
   $('#radera')?.addEventListener('click', () => {
     if (confirm('Radera alla annonser och bilder som sparats på den här enheten?')) {
       localStorage.removeItem(NYCKEL_ANNONSER);

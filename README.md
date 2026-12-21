@@ -37,4 +37,6 @@ Under (i) på startsidan går det att byta mellan
 - kameravy A (instruktionen över kamerabilden) och B (instruktionen före kameran)
 - märkningen i annonsen A (tryck på märkningen för förklaring) och B (förklaringen syns i annonsen).
 
-Där finns också knappen för att radera all testdata, som används efter användartesterna.
+Där finns också testläget, som lägger till en knapp *Testbild* i kameran så att flödet kan provas utan att fota. Stäng av testläget före användartesterna.
+
+Knappen för att radera all testdata används efter varje testperson.

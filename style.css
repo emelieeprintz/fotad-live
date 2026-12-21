@@ -227,3 +227,7 @@ button { font: inherit; }
 .start-fot .markning { font-size: 12px; padding: 4px 9px; }
 .topp .vy-chip { text-decoration: none; color: var(--text); }
 .vy-chip .rakna { min-width: 20px; height: 20px; font-size: 12px; }
+
+/* Testläge */
+.testknapp { justify-self: end; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+.testlage-flagga { margin: -4px 4px 0; padding: 8px 12px; border-radius: 12px; background: #FFF4D6; color: #6B4E00; font-size: 13px; }
