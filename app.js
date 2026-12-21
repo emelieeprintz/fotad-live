@@ -51,7 +51,10 @@ function sparaAnnonser(lista) { localStorage.setItem(NYCKEL_ANNONSER, JSON.strin
 
 // Testinställningar: variant av kameravyn (A/B), av märkningens förklaring (A/B)
 // och testläge (hoppa över kameran med testbilder). Testläget är av som standard.
-function installningar() { return Object.assign({ kamera: 'A', markning: 'B', testlage: false }, lasJson(NYCKEL_INSTALLNINGAR, {})); }
+// Inbäddad i en annan sida (till exempel en förhandsvisning i Claude) blockeras ofta kameran,
+// så där är testläget på från början. På den vanliga länken är det av.
+const inbaddad = (() => { try { return window.self !== window.top; } catch { return true; } })();
+function installningar() { return Object.assign({ kamera: 'A', markning: 'B', testlage: inbaddad }, lasJson(NYCKEL_INSTALLNINGAR, {})); }
 function sparaInstallningar(i) { localStorage.setItem(NYCKEL_INSTALLNINGAR, JSON.stringify(i)); }
 
 // Utkastet är annonsen som säljaren håller på att skapa. Det finns bara i minnet.
@@ -355,8 +358,14 @@ function vyNekad() {
       <a class="knapp" href="#/salj/kamera">${IKON_OMTAG}Försök igen</a>
       <label class="knapp2" for="fil">${IKON_BILDER}Ladda upp <span class="omarkt">Ingen märkning</span></label>
       <input type="file" id="fil" accept="image/*" multiple hidden>
+      ${inbaddad || installningar().testlage ? '<button class="knapp2" id="testa" type="button">Testa med testbilder</button>' : ''}
     </div>
   </main>`;
+  // Bara i förhandsvisningen eller testläget: slå på testläget och gå tillbaka till kameran
+  $('#testa')?.addEventListener('click', () => {
+    sparaInstallningar(Object.assign(installningar(), { testlage: true }));
+    location.hash = '#/salj/kamera';
+  });
   $('#fil').addEventListener('change', async e => {
     const filer = [...e.target.files].slice(0, ANTAL_BILDER);
     if (!filer.length) return;
