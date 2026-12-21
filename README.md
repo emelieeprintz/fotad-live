@@ -5,11 +5,13 @@ Kursprojekt i ET300I, Högskolan Kristianstad.
 
 Webbappen följer projektplanen och har två flöden. Den är avgränsad till kläder och skor, i sex kategorier: överdelar, underdelar, klänningar, ytterkläder, skor och accessoarer.
 
-- **Säljflödet:** säljaren börjar direkt i kameran. Första bilden får en slumpad allmän
-  instruktion. Efter den väljer säljaren kategori, och bild 2 och 3 får slumpade instruktioner
-  för kategorin. Annonsen publiceras märkt "Fotad live" med datum.
-- **Köpflödet:** köparen ser annonsen, vilken instruktion säljaren fick för varje bild
-  och vad märkningen innebär och inte innebär.
+- **Säljflödet:** säljaren trycker på Sälj ett plagg. Första gången förklaras kameran innan
+  webbläsaren frågar om tillstånd. Bild 1 får en slumpad allmän instruktion, sedan väljer säljaren
+  kategori, och bild 2 och 3 får slumpade instruktioner för kategorin, med en rad om varför köpare
+  vill se detaljen. I granskningen kan säljaren ta om bilder och lägga till upp till tre extra
+  livebilder. Sedan storlek, skick, pris och titel, förhandsvisning och publicering.
+- **Köpflödet:** köparen ser annonsen med instruktion och klockslag på varje bild,
+  och vad märkningen innebär och inte innebär. Köp-listan kan filtreras på Fotad live.
 
 Fungerar inte kameran kan säljaren ladda upp bilder, men då får annonsen ingen märkning.
 

@@ -262,6 +262,71 @@ button { font: inherit; }
 .nedrakning { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 120px; font-weight: 700; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.4); pointer-events: none; }
 
 /* Köparens vy: instruktionen ligger på bilden, så att köparen jämför direkt */
-.bild figcaption.pa-bild { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 40px 14px 14px; display: flex; flex-direction: column; gap: 2px; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); color: #fff; font-size: 12px; }
-.bild figcaption.pa-bild span { color: rgba(255,255,255,.75); font-weight: 500; }
-.bild figcaption.pa-bild strong { color: #fff; font-size: 16px; line-height: 1.3; font-weight: 600; }
+figcaption.pa-bild { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 40px 14px 14px; display: flex; flex-direction: column; gap: 2px; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); color: #fff; font-size: 12px; }
+figcaption.pa-bild span { color: rgba(255,255,255,.75); font-weight: 500; }
+figcaption.pa-bild strong { color: #fff; font-size: 16px; line-height: 1.3; font-weight: 600; }
+
+/* ===== v14: UX-analysen ===== */
+/* Instruktionen får en rad om varför */
+.instr-kort .varfor { margin-top: 4px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.75); }
+.instr-stor .varfor { font-size: 17px; color: var(--text2); }
+
+/* Startsidan: exempel på en märkt annons */
+.exempelkort { margin: 4px 0 0; display: flex; flex-direction: column; gap: 14px; }
+.exempelkort .bildram { aspect-ratio: auto; height: min(42dvh, 340px); background: #D6D6D2; }
+.exempel-text { font-size: 16px; line-height: 1.4; padding: 0 4px; }
+.exempel-text strong { color: var(--text); }
+
+/* Förklaring av kameran första gången */
+.intro { flex: 1; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+.intro-ikon { width: 72px; height: 72px; border-radius: 22px; background: var(--live); color: #fff; display: flex; align-items: center; justify-content: center; }
+.intro-ikon svg { width: 36px; height: 36px; }
+.intro .listrad { cursor: default; }
+
+/* Avbryt-frågan */
+.knapp.fara { background: #FF3B30; color: #fff; }
+#avbrytark h2 { margin: 4px 0 0; font-size: 22px; }
+
+/* Granska */
+.granska-rutnat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding-bottom: 8px; }
+.granska-bild { position: relative; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.granska-ram { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #D6D6D2; cursor: pointer; }
+.granska-ram img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.granska-bild figcaption { font-size: 13px; line-height: 1.3; color: var(--text); padding: 0 2px; display: flex; flex-direction: column; gap: 2px; }
+.granska-bild figcaption small { color: var(--text2); font-size: 12px; }
+.ta-bort { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
+.ta-bort svg { width: 16px; height: 16px; }
+.lagg-till { aspect-ratio: 3 / 4; border: 2px dashed var(--linje); border-radius: 18px; background: none; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.lagg-till svg { color: var(--live); }
+.lagg-till small { font-size: 12px; font-weight: 400; color: var(--text2); }
+.granska-ram .omtag-ikon { position: absolute; right: 8px; bottom: 8px; }
+
+/* Om varan: val som knappar */
+.form { display: flex; flex-direction: column; gap: 18px; flex: 1; }
+.falt { display: flex; flex-direction: column; gap: 8px; }
+.falt-namn { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--text2); padding: 0 4px; }
+.valrad { display: flex; flex-wrap: wrap; gap: 8px; }
+.valrad.rulla { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+.valrad.rulla::-webkit-scrollbar { display: none; }
+.valrad.delad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.val { flex: none; min-width: 52px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--yta); color: var(--text); font-size: 16px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.val.vald { background: var(--mork); color: #fff; }
+.fel-text { color: #C4261D; font-size: 15px; padding: 0 4px; }
+
+/* Publiceringens ögonblick */
+.publicerad { justify-content: center; gap: 18px; }
+.stampel-ram { display: flex; justify-content: center; padding-top: 24px; }
+.stampel-ram .bildram { width: min(64vw, 260px); }
+.stampel { position: absolute; top: 12px; left: 12px; animation: stampla .5s cubic-bezier(.2,.9,.3,1.3) .25s both; }
+@keyframes stampla { from { transform: scale(2.4) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Märkningens förklaring: en mening först */
+.ingress { font-size: 17px; line-height: 1.4; color: var(--text); }
+
+/* Köp: filter */
+.segment { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--fyllning); }
+.segment button { min-height: 36px; border: 0; border-radius: 9px; background: none; color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer; }
+.segment button.vald { background: var(--yta); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+@media (prefers-reduced-motion: reduce) { .stampel { animation: none; } }
+.publicerad .stor-titel { font-size: 30px; }
