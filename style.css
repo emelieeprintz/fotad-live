@@ -8,12 +8,15 @@
   --bakgrund: #F2F2F7;      /* iOS systemGroupedBackground */
   --yta: #FFFFFF;
   --text: #000000;
-  --text2: rgba(60, 60, 67, .62);  /* secondaryLabel */
+  --text2: #67676C;  /* som iOS secondaryLabel, men mörkare: 4,5:1 mot bakgrund och yta */
   --text3: rgba(60, 60, 67, .36);
   --linje: rgba(60, 60, 67, .18);  /* separator */
   --fyllning: rgba(118, 118, 128, .12);
   --mork: #1C1C1E;
-  --live: #0071E3;
+  --live: #FFCC00;          /* solgul: märkningen och symbolen, inget annat */
+  --pa-live: #000000;
+  --live-kant: #E0A800;
+  --fara: #D70015;
   --radie: 22px;
   --glas: rgba(255, 255, 255, .72);
   --glas-bakgrund: rgba(242, 242, 247, .78);
@@ -25,14 +28,14 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bakgrund: #000000; --yta: #1C1C1E; --text: #FFFFFF;
-    --text2: rgba(235, 235, 245, .6); --text3: rgba(235, 235, 245, .3);
+    --text2: #9C9CA3; --live: #FFD60A; --live-kant: #FFD60A; --fara: #FF6961; --text3: rgba(235, 235, 245, .3);
     --linje: rgba(84, 84, 88, .6); --fyllning: rgba(118, 118, 128, .24);
     --glas: rgba(44, 44, 46, .72); --glas-bakgrund: rgba(0, 0, 0, .72);
     --knapp: #FFFFFF; --knapptext: #000000; --platshallare: #3A3A3C;
   }
   .glasknapp { box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); }
   .flikar { box-shadow: 0 8px 28px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.14); }
-  .testlage-flagga { background: #3D3000; color: #FFD60A; }
+  .testlage-flagga { background: var(--fyllning); color: var(--text); }
   .fel { background: #3A1512; color: #FF9F97; }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -81,7 +84,7 @@ button { font: inherit; }
 /* ---- Märkningen – samma utseende överallt ---- */
 .markning { border: 0; font: inherit; cursor: default; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 6px 12px 6px 10px; border-radius: 999px; background: var(--live); color: #fff; font-size: 0.7647rem; font-weight: 600; white-space: nowrap; }
 .markning svg { width: 15px; height: 15px; }
-.markning.paBild { position: absolute; top: 12px; left: 12px; box-shadow: 0 4px 14px rgba(0, 60, 140, .25); }
+.markning.paBild { position: absolute; top: 12px; left: 12px; box-shadow: 0 4px 14px rgba(120, 90, 0, .25); }
 .omarkt { display: inline-flex; align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: var(--fyllning); color: var(--text2); font-size: 0.7647rem; font-weight: 600; }
 
 /* ---- Grupperade listor (iOS "inset grouped") ---- */
@@ -250,7 +253,7 @@ button { font: inherit; }
 
 /* Testläge */
 .testknapp { justify-self: end; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font-size: 0.8235rem; font-weight: 600; cursor: pointer; }
-.testlage-flagga { margin: -4px 4px 0; padding: 8px 12px; border-radius: 12px; background: #FFF4D6; color: #6B4E00; font-size: 0.7647rem; }
+.testlage-flagga { margin: -4px 4px 0; padding: 8px 12px; border-radius: 12px; background: var(--fyllning); color: var(--text); font-size: 0.7647rem; }
 
 /* v11: startsidan börjar med kameran, kategorin väljs efter första bilden */
 .start-steg { list-style: none; margin: 4px 0 0; padding: 0; }
@@ -276,9 +279,9 @@ button { font: inherit; }
 /* v13: självutlösare och mörkervarning */
 .glasknapp.timer { position: relative; width: auto; padding: 0 12px 0 10px; gap: 2px; border-radius: 22px; }
 .glasknapp.timer span { font-size: 0.8824rem; font-weight: 600; }
-.glasknapp.timer.pa { background: #FFD60A; color: #000; }
+.glasknapp.timer.pa { background: #FFFFFF; color: #000; }
 .mork-varning { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 14px; border-radius: 999px; font-size: 0.8824rem; font-weight: 600; text-align: center; pointer-events: none; }
-.mork-varning { bottom: 16px; background: #FFD60A; color: #000; border-radius: 18px; }
+.mork-varning { bottom: 16px; background: rgba(255,255,255,.92); color: #000; border-radius: 18px; }
 .nedrakning { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 7.0588rem; font-weight: 700; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.4); pointer-events: none; }
 
 /* Köparens vy: instruktionen ligger på bilden, så att köparen jämför direkt */
@@ -299,12 +302,12 @@ figcaption.pa-bild strong { color: #fff; font-size: 0.9412rem; line-height: 1.3;
 
 /* Förklaring av kameran första gången */
 .intro { flex: 1; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
-.intro-ikon { width: 72px; height: 72px; border-radius: 22px; background: var(--live); color: #fff; display: flex; align-items: center; justify-content: center; }
+.intro-ikon { width: 72px; height: 72px; border-radius: 22px; background: var(--live); color: var(--pa-live); display: flex; align-items: center; justify-content: center; }
 .intro-ikon svg { width: 36px; height: 36px; }
 .intro .listrad { cursor: default; }
 
 /* Avbryt-frågan */
-.knapp.fara { background: #FF3B30; color: #fff; }
+.knapp.fara { background: #FF3B30; color: #fff; } /* 3,5:1, fet 17 pt: prövas */
 #avbrytark h2 { margin: 4px 0 0; font-size: 1.2941rem; }
 
 /* Granska */
@@ -317,7 +320,7 @@ figcaption.pa-bild strong { color: #fff; font-size: 0.9412rem; line-height: 1.3;
 .ta-bort { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
 .ta-bort svg { width: 16px; height: 16px; }
 .lagg-till { aspect-ratio: 3 / 4; border: 2px dashed var(--linje); border-radius: 18px; background: none; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 0.8824rem; font-weight: 600; cursor: pointer; }
-.lagg-till svg { color: var(--live); }
+.lagg-till svg { color: var(--text); }
 .lagg-till small { font-size: 0.7059rem; font-weight: 400; color: var(--text2); }
 .granska-ram .omtag-ikon { position: absolute; right: 8px; bottom: 8px; }
 
@@ -366,7 +369,7 @@ figcaption.pa-bild strong { color: #fff; font-size: 0.9412rem; line-height: 1.3;
 .sag-till { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--text2); font-size: 0.8824rem; text-align: left; cursor: pointer; }
 .tack { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 0.8824rem; padding: 0 4px; }
 .beloning { text-align: center; padding: 12px 16px; border-radius: 16px; background: var(--yta); color: var(--text); font-size: 0.8824rem; }
-.fara-text { color: #FF3B30; }
+.fara-text { color: var(--fara); }
 
 /* Köp och Mina annonser: rutnät med två kolumner, bilden först */
 .rutnat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
@@ -374,7 +377,7 @@ figcaption.pa-bild strong { color: #fff; font-size: 0.9412rem; line-height: 1.3;
 .kort:active { opacity: .8; }
 .kort-bild { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: var(--platshallare); margin-bottom: 6px; }
 .kort-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.markning.mini { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px 4px 7px; font-size: 0.7059rem; gap: 4px; box-shadow: 0 2px 8px rgba(0, 60, 140, .25); }
+.markning.mini { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px 4px 7px; font-size: 0.7059rem; gap: 4px; box-shadow: 0 2px 8px rgba(120, 90, 0, .25); }
 .markning.mini svg { width: 12px; height: 12px; }
 .kort-pris { font-size: 1rem; font-weight: 600; }
 .kort-titel { font-size: 0.8824rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -389,3 +392,15 @@ figcaption.pa-bild strong { color: #fff; font-size: 0.9412rem; line-height: 1.3;
 .topp .kompakt { position: absolute; left: 50%; transform: translateX(-50%); font-size: 1rem; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
 body.skrollad .topp.klistrad { background: var(--glas-bakgrund); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 .5px 0 var(--linje); }
 body.skrollad .topp.klistrad .kompakt { opacity: 1; }
+
+/* ===== v16: varumärket. Gult är bevis: bara märkningen och symbolen är gula. ===== */
+.markning { color: var(--pa-live); box-shadow: inset 0 0 0 1px var(--live-kant); }
+.markning.paBild, .markning.mini { box-shadow: inset 0 0 0 1px var(--live-kant), 0 4px 14px rgba(120, 90, 0, .25); }
+.markning svg { stroke-width: 2; }
+.markning-info { opacity: .7; }
+.katval .katkort-ikon { background: rgba(255, 255, 255, .16); color: #FFFFFF; }
+.rad svg { stroke: currentColor; }
+input[type=radio], input[type=checkbox] { accent-color: var(--knapp); }
+.knapp:focus-visible, .knapp2:focus-visible, .glasknapp:focus-visible, .val:focus-visible, .flik:focus-visible, .kort:focus-visible, .markning:focus-visible { outline: 3px solid var(--live); outline-offset: 2px; }
+.symbol-namn { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+.symbol-namn img { border-radius: 7px; }

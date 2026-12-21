@@ -155,8 +155,8 @@ const IKON_KOP = svg('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v
 const IKON_BILDER = svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/>', 20);
 const IKON_OMTAG = svg('<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/>', 16, 'stroke-width="2.2"');
 const IKON_CHEVRON = svg('<path d="m9 6 6 6-6 6"/>', 16, 'stroke-width="2.2" class="chevron"');
-const IKON_JA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Intygar"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const IKON_NEJ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(60,60,67,.6)" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="Intygar inte"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const IKON_JA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Intygar"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IKON_NEJ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" role="img" aria-label="Intygar inte"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 const kat = inne => svg(inne, 20, 'stroke-width="2"');
 const KAT_IKON = {
@@ -323,7 +323,7 @@ function borjaSalja() {
 function vyStart() {
   const exempel = 'Håll lappen med tvättråd mellan två fingrar och fotografera den';
   app.innerHTML = `<main class="sida med-flikar">
-    <header class="topp"><span></span>
+    <header class="topp"><span class="symbol-namn"><img src="ikon.svg" alt="" width="28" height="28">Fotad live</span>
       <button class="glasknapp" id="info" type="button" aria-label="Om Fotad live">${IKON_INFO}</button></header>
     ${installningar().testlage ? '<p class="testlage-flagga">Testläge på: kameran kan hoppas över. Stäng av under (i) före användartester.</p>' : ''}
     <h1 class="stor-titel">Sälj kläder och skor</h1>
